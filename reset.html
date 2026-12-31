@@ -7,24 +7,18 @@
   <style>body{font-family:sans-serif;background:#faf7f2;color:#1c1917;padding:32px;text-align:center}</style>
 </head>
 <body>
-  <h3>Membersihkan cache &amp; Service Worker WORHO...</h3>
-  <p id="st">Memproses...</p>
+  <h3>Membersihkan cache WORHO...</h3>
   <script>
     (async () => {
-      try {
-        if ('serviceWorker' in navigator) {
-          const regs = await navigator.serviceWorker.getRegistrations();
-          for (const r of regs) await r.unregister();
-        }
-        if (window.caches) {
-          const keys = await caches.keys();
-          for (const k of keys) await caches.delete(k);
-        }
-        document.getElementById('st').textContent = 'Selesai. Mengalihkan...';
-      } catch (e) {
-        document.getElementById('st').textContent = 'Catatan: ' + e.message;
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        for (const r of regs) await r.unregister();
       }
-      setTimeout(() => location.replace('./index.html?v12=' + Date.now()), 400);
+      if (window.caches) {
+        const keys = await caches.keys();
+        for (const k of keys) await caches.delete(k);
+      }
+      location.replace('./index.html?v14=' + Date.now());
     })();
   </script>
 </body>
