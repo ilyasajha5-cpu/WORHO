@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'worho-pos-v2';
+﻿const CACHE_NAME = 'worho-pos-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -37,3 +37,4 @@ self.addEventListener('fetch', (event) => {
     })
   );
 });
+

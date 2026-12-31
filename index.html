@@ -286,6 +286,63 @@
       @page { margin: 0; }
     }
   </style>
+<style id="worho-atelier-polish">
+  body {
+    background:
+      radial-gradient(900px 420px at 10% -5%, rgba(212, 175, 55, 0.14), transparent 60%),
+      radial-gradient(780px 380px at 95% 0%, rgba(136, 19, 55, 0.08), transparent 58%),
+      var(--bg) !important;
+  }
+  header {
+    border-bottom: 1px solid rgba(180, 140, 60, 0.25) !important;
+  }
+  .brand-mark {
+    box-shadow: 0 10px 24px rgba(136, 19, 55, 0.24), inset 0 0 0 1px rgba(254, 243, 199, 0.35) !important;
+  }
+  .queue-badge {
+    border-color: rgba(180, 140, 60, 0.35) !important;
+    background: linear-gradient(180deg, #ffffff, #fcfaf5) !important;
+  }
+  .card {
+    border-color: rgba(180, 140, 60, 0.22) !important;
+    box-shadow: 0 14px 32px -18px rgba(28, 25, 23, 0.14) !important;
+  }
+  .menu-tile {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(180deg, #ffffff 0%, #fdfbf7 100%) !important;
+    border-color: rgba(180, 140, 60, 0.22) !important;
+  }
+  .menu-tile::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 10px; bottom: 10px; width: 3.5px;
+    border-radius: 0 4px 4px 0;
+    background: linear-gradient(180deg, #d4af37, #881337);
+    opacity: 0.75;
+  }
+  .menu-tile:hover {
+    transform: translateY(-2px);
+    border-color: rgba(136, 19, 55, 0.45) !important;
+  }
+  .total-box {
+    background: linear-gradient(135deg, #fffdf9 0%, #f8f1e6 100%) !important;
+    border-color: rgba(180, 140, 60, 0.35) !important;
+  }
+  nav.dock {
+    border-color: rgba(180, 140, 60, 0.32) !important;
+    box-shadow: 0 20px 44px -16px rgba(28, 25, 23, 0.26) !important;
+  }
+  nav.dock button.active {
+    background: linear-gradient(145deg, rgba(136, 19, 55, 0.12), rgba(212, 175, 55, 0.16)) !important;
+    box-shadow: inset 0 0 0 1px rgba(180, 140, 60, 0.28);
+  }
+  .receipt-preview {
+    background:
+      repeating-linear-gradient(to bottom, transparent 0, transparent 23px, rgba(180, 140, 60, 0.08) 24px),
+      #fffefa !important;
+  }
+</style>
 </head>
 <body>
   <header>
@@ -927,3 +984,4 @@
   </script>
 </body>
 </html>
+
