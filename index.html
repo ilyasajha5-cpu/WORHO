@@ -343,6 +343,7 @@
       #fffefa !important;
   }
 </style>
+
 <style id="worho-product-media-css">
   .menu-thumb-wrap {
     width: 100%;
@@ -353,7 +354,7 @@
     border: 1px solid var(--border);
     display: grid;
     place-items: center;
-    margin-bottom: 6px;
+    margin: 6px 0 4px;
   }
   .menu-thumb-wrap img {
     width: 100%;
@@ -1030,225 +1031,7 @@
     function init() { renderQueue(); renderMenuGrid(); renderCart(); repDate.value = todayStr(); loadPrinterForm(); updateReceiptPreview(); syncNet(); }
     init();
   </script>
-<script id="worho-product-media-js">
-(function () {
-  const PRESET_ICONS = ['🍜', '🌶️', '🥟', '🥤', '🧋', '🍢'];
-  let draftIcon = '🍜';
-  let draftImage = '';
 
-  function ensureFormControls() {
-    const ownerInp = document.getElementById('prodOwner');
-    if (!ownerInp || document.getElementById('prodMediaBox')) return;
-
-    const host = ownerInp.closest('.card');
-    const btns = host ? host.querySelector('button.primary')?.parentElement : null;
-    if (!btns) return;
-
-    const box = document.createElement('div');
-    box.id = 'prodMediaBox';
-    box.style.marginTop = '10px';
-    box.innerHTML = `
-      <label>Ikon Cepat (Tanpa Foto)</label>
-      <div class="chips" id="prodIconChips"></div>
-      <label>Foto Kustom Produk (Otomatis Dikompres Offline)</label>
-      <input type="file" id="prodPhotoFile" accept="image/*" />
-      <div class="prod-media-preview" id="prodMediaPreview">
-        <span id="prodPreviewEmoji" style="font-size:26px;">🍜</span>
-        <img id="prodPreviewImg" alt="Preview" style="display:none;" />
-        <span id="prodPreviewText" style="font-size:12px;color:var(--muted);flex:1;">Belum ada foto</span>
-        <button type="button" class="sm danger" id="btnClearProdPhoto">Hapus Foto</button>
-      </div>
-    `;
-    btns.parentElement.insertBefore(box, btns);
-
-    const chips = document.getElementById('prodIconChips');
-    PRESET_ICONS.forEach((emo) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'chip' + (emo === draftIcon ? ' active' : '');
-      b.textContent = emo;
-      b.onclick = () => {
-        draftIcon = emo;
-        draftImage = '';
-        syncPreview();
-      };
-      chips.appendChild(b);
-    });
-
-    document.getElementById('prodPhotoFile').addEventListener('change', (ev) => {
-      const file = ev.target.files && ev.target.files[0];
-      if (!file) return;
-      compressImage(file, (dataUrl) => {
-        draftImage = dataUrl;
-        syncPreview();
-      });
-      ev.target.value = '';
-    });
-
-    document.getElementById('btnClearProdPhoto').addEventListener('click', () => {
-      draftImage = '';
-      syncPreview();
-    });
-
-    function syncPreview() {
-      document.querySelectorAll('#prodIconChips .chip').forEach((c) => {
-        c.classList.toggle('active', !draftImage && c.textContent === draftIcon);
-      });
-      const img = document.getElementById('prodPreviewImg');
-      const emo = document.getElementById('prodPreviewEmoji');
-      const txt = document.getElementById('prodPreviewText');
-      if (draftImage) {
-        img.src = draftImage;
-        img.style.display = 'block';
-        emo.style.display = 'none';
-        txt.textContent = 'Foto kustom siap disimpan';
-      } else {
-        img.removeAttribute('src');
-        img.style.display = 'none';
-        emo.style.display = 'inline';
-        emo.textContent = draftIcon || '🍜';
-        txt.textContent = 'Menggunakan ikon ' + (draftIcon || '🍜');
-      }
-    }
-
-    const origSave = window.saveProduct;
-    if (typeof origSave === 'function') {
-      window.saveProduct = function () {
-        const editId = document.getElementById('prodEditId').value;
-        const name = document.getElementById('prodName').value.trim();
-        const price = Number(document.getElementById('prodPrice').value || 0);
-        const category = document.getElementById('prodCategory').value;
-        const owner = document.getElementById('prodOwner').value.trim() || 'A';
-        if (!name || price <= 0) { if (typeof toast === 'function') toast('Lengkapi nama & harga'); return; }
-
-        if (editId) {
-          const idx = state.products.findIndex((p) => p.id === editId);
-          if (idx >= 0) {
-            state.products[idx] = Object.assign({}, state.products[idx], {
-              id: editId, name, price, category, owner, icon: draftIcon, image: draftImage
-            });
-          }
-        } else {
-          state.products.push({
-            id: 'p_' + Date.now(), name, price, category, owner, icon: draftIcon, image: draftImage
-          });
-        }
-        saveJSON(KEY_PRODUCTS, state.products);
-        resetProductForm();
-        renderProducts();
-        renderMenuGrid();
-        if (typeof toast === 'function') toast('Produk & foto tersimpan');
-      };
-    }
-
-    const origEdit = window.editProduct;
-    if (typeof origEdit === 'function') {
-      window.editProduct = function (id) {
-        origEdit(id);
-        const p = state.products.find((x) => x.id === id);
-        if (!p) return;
-        draftIcon = p.icon || (p.category === 'Mie' ? '🍜' : '🥤');
-        draftImage = p.image || '';
-        syncPreview();
-      };
-    }
-
-    const origReset = window.resetProductForm;
-    if (typeof origReset === 'function') {
-      window.resetProductForm = function () {
-        origReset();
-        draftIcon = '🍜';
-        draftImage = '';
-        syncPreview();
-      };
-    }
-
-    const origMenuGrid = window.renderMenuGrid;
-    if (typeof origMenuGrid === 'function') {
-      window.renderMenuGrid = function () {
-        origMenuGrid();
-        const grid = document.getElementById('menuGrid');
-        if (!grid) return;
-        const list = state.products.filter((p) => state.kasirFilter === 'ALL' || p.category === state.kasirFilter);
-        const tiles = grid.querySelectorAll('.menu-tile');
-        tiles.forEach((tile, i) => {
-          const p = list[i];
-          if (!p || tile.querySelector('.menu-thumb-wrap')) return;
-          const wrap = document.createElement('div');
-          wrap.className = 'menu-thumb-wrap';
-          if (p.image) {
-            const img = document.createElement('img');
-            img.src = p.image;
-            img.alt = p.name;
-            wrap.appendChild(img);
-          } else {
-            const sp = document.createElement('span');
-            sp.className = 'menu-thumb-emoji';
-            sp.textContent = p.icon || (p.category === 'Mie' ? '🍜' : '🥤');
-            wrap.appendChild(sp);
-          }
-          const nameEl = tile.querySelector('.menu-name');
-          if (nameEl) tile.insertBefore(wrap, nameEl);
-        });
-      };
-    }
-
-    const origTable = window.renderProducts;
-    if (typeof origTable === 'function') {
-      window.renderProducts = function () {
-        origTable();
-        const rows = document.querySelectorAll('#productTable tr');
-        rows.forEach((tr, i) => {
-          const p = state.products[i];
-          const td = tr.querySelector('td');
-          if (!p || !td || td.querySelector('.tbl-thumb')) return;
-          if (p.image) {
-            const img = document.createElement('img');
-            img.className = 'tbl-thumb';
-            img.src = p.image;
-            img.alt = p.name;
-            td.insertBefore(img, td.firstChild);
-          } else {
-            const sp = document.createElement('span');
-            sp.textContent = (p.icon || (p.category === 'Mie' ? '🍜' : '🥤')) + ' ';
-            td.insertBefore(sp, td.firstChild);
-          }
-        });
-      };
-    }
-
-    syncPreview();
-  }
-
-  function compressImage(file, cb) {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        const maxW = 240, maxH = 180;
-        let w = img.width, h = img.height;
-        const ratio = Math.min(maxW / w, maxH / h, 1);
-        w = Math.round(w * ratio);
-        h = Math.round(h * ratio);
-        const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, w, h);
-        cb(canvas.toDataURL('image/jpeg', 0.72));
-      };
-      img.src = reader.result;
-    };
-    reader.readAsDataURL(file);
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', ensureFormControls);
-  } else {
-    ensureFormControls();
-  }
-})();
-</script>
 <script id="worho-sw-reload">
 if ('serviceWorker' in navigator) {
   let refreshing = false;
@@ -1258,6 +1041,224 @@ if ('serviceWorker' in navigator) {
     window.location.reload();
   });
 }
+</script>
+<script id="worho-product-media-js">
+(function () {
+  const PRESET_ICONS = ['🍜', '🌶️', '🥟', '🥤', '🧋', '🍢'];
+  let draftIcon = '🍜';
+  let draftImage = '';
+
+  function defaultIconFor(prod) {
+    if (prod && prod.icon) return prod.icon;
+    const n = ((prod && prod.name) || '').toLowerCase();
+    if (n.includes('jebew') || n.includes('pedas')) return '🌶️';
+    if (n.includes('mie')) return '🍜';
+    if (n.includes('dimsum') || n.includes('snack') || n.includes('pangsit')) return '🥟';
+    if (n.includes('kopi')) return '☕';
+    if (n.includes('es') || n.includes('teh') || n.includes('jeruk')) return '🥤';
+    return (prod && prod.category === 'Mie') ? '🍜' : '🥤';
+  }
+
+  function decorateMenuTiles() {
+    const grid = document.getElementById('menuGrid');
+    if (!grid || typeof state === 'undefined' || !Array.isArray(state.products)) return;
+    const list = state.products.filter((p) => state.kasirFilter === 'ALL' || p.category === state.kasirFilter);
+    const tiles = grid.querySelectorAll('.menu-tile');
+    tiles.forEach((tile, i) => {
+      const p = list[i];
+      if (!p) return;
+      let wrap = tile.querySelector('.menu-thumb-wrap');
+      if (!wrap) {
+        wrap = document.createElement('div');
+        wrap.className = 'menu-thumb-wrap';
+        const nameEl = tile.querySelector('.menu-name');
+        if (nameEl) tile.insertBefore(wrap, nameEl);
+        else tile.appendChild(wrap);
+      }
+      if (p.image) {
+        wrap.innerHTML = '<img src="' + p.image + '" alt="' + String(p.name || '').replace(/"/g, '&quot;') + '" />';
+      } else {
+        wrap.innerHTML = '<span class="menu-thumb-emoji">' + defaultIconFor(p) + '</span>';
+      }
+    });
+  }
+
+  function decorateProductTable() {
+    const tbody = document.getElementById('productTable');
+    if (!tbody || typeof state === 'undefined' || !Array.isArray(state.products)) return;
+    const rows = tbody.querySelectorAll('tr');
+    rows.forEach((tr, i) => {
+      const p = state.products[i];
+      const td = tr.querySelector('td');
+      if (!p || !td || td.dataset.mediaDone === '1') return;
+      td.dataset.mediaDone = '1';
+      if (p.image) {
+        const img = document.createElement('img');
+        img.className = 'tbl-thumb';
+        img.src = p.image;
+        img.alt = p.name || '';
+        td.insertBefore(img, td.firstChild);
+      } else {
+        const sp = document.createElement('span');
+        sp.textContent = defaultIconFor(p) + ' ';
+        td.insertBefore(sp, td.firstChild);
+      }
+    });
+  }
+
+  function ensureFormControls() {
+    const ownerInp = document.getElementById('prodOwner');
+    if (ownerInp && !document.getElementById('prodMediaBox')) {
+      const host = ownerInp.closest('.card');
+      const btns = host ? host.querySelector('button.primary')?.parentElement : null;
+      if (btns) {
+        const box = document.createElement('div');
+        box.id = 'prodMediaBox';
+        box.style.marginTop = '10px';
+        box.innerHTML = `
+          <label>Ikon Cepat (Tanpa Foto)</label>
+          <div class="chips" id="prodIconChips"></div>
+          <label>Foto Kustom Produk (Otomatis Dikompres Offline)</label>
+          <input type="file" id="prodPhotoFile" accept="image/*" />
+          <div class="prod-media-preview" id="prodMediaPreview">
+            <span id="prodPreviewEmoji" style="font-size:26px;">🍜</span>
+            <img id="prodPreviewImg" alt="Preview" style="display:none;" />
+            <span id="prodPreviewText" style="font-size:12px;color:var(--muted);flex:1;">Belum ada foto</span>
+            <button type="button" class="sm danger" id="btnClearProdPhoto">Hapus Foto</button>
+          </div>
+        `;
+        btns.parentElement.insertBefore(box, btns);
+
+        const chips = document.getElementById('prodIconChips');
+        PRESET_ICONS.forEach((emo) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'chip' + (emo === draftIcon ? ' active' : '');
+          b.textContent = emo;
+          b.onclick = () => { draftIcon = emo; draftImage = ''; syncPreview(); };
+          chips.appendChild(b);
+        });
+
+        document.getElementById('prodPhotoFile').addEventListener('change', (ev) => {
+          const file = ev.target.files && ev.target.files[0];
+          if (!file) return;
+          compressImage(file, (dataUrl) => { draftImage = dataUrl; syncPreview(); });
+          ev.target.value = '';
+        });
+
+        document.getElementById('btnClearProdPhoto').addEventListener('click', () => {
+          draftImage = '';
+          syncPreview();
+        });
+      }
+    }
+
+    const grid = document.getElementById('menuGrid');
+    if (grid && !grid.dataset.mediaObs) {
+      grid.dataset.mediaObs = '1';
+      new MutationObserver(() => decorateMenuTiles()).observe(grid, { childList: true });
+    }
+    const tbody = document.getElementById('productTable');
+    if (tbody && !tbody.dataset.mediaObs) {
+      tbody.dataset.mediaObs = '1';
+      new MutationObserver(() => decorateProductTable()).observe(tbody, { childList: true });
+    }
+
+    decorateMenuTiles();
+    decorateProductTable();
+  }
+
+  function syncPreview() {
+    document.querySelectorAll('#prodIconChips .chip').forEach((c) => {
+      c.classList.toggle('active', !draftImage && c.textContent === draftIcon);
+    });
+    const img = document.getElementById('prodPreviewImg');
+    const emo = document.getElementById('prodPreviewEmoji');
+    const txt = document.getElementById('prodPreviewText');
+    if (!img || !emo || !txt) return;
+    if (draftImage) {
+      img.src = draftImage; img.style.display = 'block'; emo.style.display = 'none';
+      txt.textContent = 'Foto kustom siap disimpan';
+    } else {
+      img.removeAttribute('src'); img.style.display = 'none'; emo.style.display = 'inline';
+      emo.textContent = draftIcon || '🍜';
+      txt.textContent = 'Menggunakan ikon ' + (draftIcon || '🍜');
+    }
+  }
+
+  function compressImage(file, cb) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 240, maxH = 180;
+        const ratio = Math.min(maxW / img.width, maxH / img.height, 1);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * ratio);
+        canvas.height = Math.round(img.height * ratio);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        cb(canvas.toDataURL('image/jpeg', 0.72));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  const origSave = window.saveProduct;
+  if (typeof origSave === 'function' && !origSave._mediaWrapped) {
+    const wrapped = function () {
+      const editId = document.getElementById('prodEditId').value;
+      const name = document.getElementById('prodName').value.trim();
+      const price = Number(document.getElementById('prodPrice').value || 0);
+      const category = document.getElementById('prodCategory').value;
+      const owner = document.getElementById('prodOwner').value.trim() || 'A';
+      if (!name || price <= 0) { if (typeof toast === 'function') toast('Lengkapi nama & harga'); return; }
+      if (editId) {
+        const idx = state.products.findIndex((p) => p.id === editId);
+        if (idx >= 0) state.products[idx] = Object.assign({}, state.products[idx], { id: editId, name, price, category, owner, icon: draftIcon, image: draftImage });
+      } else {
+        state.products.push({ id: 'p_' + Date.now(), name, price, category, owner, icon: draftIcon, image: draftImage });
+      }
+      saveJSON(KEY_PRODUCTS, state.products);
+      resetProductForm();
+      renderProducts();
+      renderMenuGrid();
+      if (typeof toast === 'function') toast('Produk & foto tersimpan');
+    };
+    wrapped._mediaWrapped = true;
+    window.saveProduct = wrapped;
+  }
+
+  const origEdit = window.editProduct;
+  if (typeof origEdit === 'function' && !origEdit._mediaWrapped) {
+    const wrapped = function (id) {
+      origEdit(id);
+      const p = state.products.find((x) => x.id === id);
+      if (!p) return;
+      draftIcon = defaultIconFor(p);
+      draftImage = p.image || '';
+      syncPreview();
+    };
+    wrapped._mediaWrapped = true;
+    window.editProduct = wrapped;
+  }
+
+  const origReset = window.resetProductForm;
+  if (typeof origReset === 'function' && !origReset._mediaWrapped) {
+    const wrapped = function () {
+      origReset();
+      draftIcon = '🍜';
+      draftImage = '';
+      syncPreview();
+    };
+    wrapped._mediaWrapped = true;
+    window.resetProductForm = wrapped;
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ensureFormControls);
+  else ensureFormControls();
+  setTimeout(ensureFormControls, 150);
+})();
 </script>
 </body>
 </html>
