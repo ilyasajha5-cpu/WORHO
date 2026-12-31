@@ -179,6 +179,17 @@
     #printArea { display:none; }
     @media print { body > *:not(#printArea) { display:none !important; } #printArea { display:block !important; background:#fff !important; color:#000 !important; font-family:monospace; margin:0 auto; } @page { margin:0; } }
   </style>
+<style id="worho-std-font-v15">
+  :root {
+    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-serif: var(--font-sans);
+    --font-active: var(--font-sans);
+  }
+  body, button, input, select, .brand-title, .brand-mark, .card-head h2, .modal h2, .total-box strong, .kpi strong {
+    font-family: var(--font-sans) !important;
+  }
+  .v-pill { font-size: 10px; }
+</style>
 </head>
 <body>
   <header>
@@ -186,7 +197,7 @@
       <div class="brand">
         <div class="brand-mark">W</div>
         <div>
-          <div class="brand-title">WORHO <span class="v-pill">v14</span></div>
+          <div class="brand-title">WORHO <span class="v-pill">v15</span></div>
           <div class="brand-sub"><span id="netDot" class="dot"></span><span id="offlineBadge">Offline Ready</span></div>
         </div>
       </div>
@@ -226,7 +237,7 @@
             <div class="total-box"><span>Total Tagihan</span><strong id="cartTotal">Rp 0</strong></div>
             <div class="row" style="margin-top:12px;">
               <div><label>Metode Bayar</label><select id="inputPayMethod"><option value="Tunai">Tunai</option><option value="QRIS">QRIS</option><option value="Transfer">Transfer</option></select></div>
-              <div><label>Uang Diterima</label><input type="number" id="inputPaid" placeholder="Opsional" oninput="updateChange()" /></div>
+              <div><label>Uang Diterima</label><input type="text" inputmode="numeric" id="inputPaid" placeholder="Opsional" oninput="formatPaidInput(this)" /></div>
             </div>
             <div id="changeInfo" style="margin-top:8px;font-size:12px;font-weight:800;"></div>
             <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:9px;margin-top:14px;">
@@ -337,13 +348,13 @@
       {id:'sunset',name:'Sunset Amber',colors:['#fdf6f0','#c2410c','#d97706']},{id:'plum',name:'Royal Plum',colors:['#faf5ff','#7e22ce','#c026d3']},
       {id:'nordic',name:'Nordic Frost',colors:['#f0f9ff','#0284c7','#0d9488']},{id:'espresso',name:'Espresso Brass',colors:['#1a1412','#d97706','#fbbf24']}
     ];
-    const PRESET_ICONS=['🍜','🌶️','🥟','🥤','🧋','🍢'], LEVELS=['Level 0','Level 1','Level 2','Level 3','Level 4','Level 5'];
+    const PRESET_ICONS=['🍜','🌶️','🥟','🥤','🍊','🍢'], LEVELS=['Level 0','Level 1','Level 2','Level 3','Level 4','Level 5'];
     const DEFAULT_PRODUCTS=[
       {id:'p1',name:'Mie Pangsit',price:12000,category:'Mie',owner:'A',icon:'🍜',image:''},
       {id:'p2',name:'Mie Jebew',price:15000,category:'Mie',owner:'A',icon:'🌶️',image:''},
       {id:'p3',name:'Dimsum / Snack',price:10000,category:'Lain',owner:'B',icon:'🥟',image:''},
       {id:'p4',name:'Es Teh',price:5000,category:'Lain',owner:'B',icon:'🥤',image:''},
-      {id:'p5',name:'Es Jeruk',price:6000,category:'Lain',owner:'B',icon:'🧋',image:''}
+      {id:'p5',name:'Es Jeruk',price:6000,category:'Lain',owner:'B',icon:'🍊',image:''}
     ];
     const DEFAULT_TOPPINGS=[{id:'t1',name:'Bakso',price:3000},{id:'t2',name:'Pangsit Rebus',price:3000},{id:'t3',name:'Pangsit Goreng',price:2000},{id:'t4',name:'Telur',price:4000}];
     const DEFAULT_PRINTER={mode:'system',paper:'58',fontSize:12,margin:4,header:'WORHO',subHeader:'',footer:'Terima kasih telah memesan!',showQueue:true,showOwner:true,showDetails:true};
@@ -438,5 +449,34 @@
     function init(){populateThemeSelect();applyTheme(state.theme);applyFont(state.font);renderQueue();renderMenuGrid();renderCart();repDate.value=todayStr();loadPrinterForm();updateReceiptPreview();syncProdPreview();syncNet();}
     init();
   </script>
+<script id="worho-rupiah-format-v15">
+  function parseRupiahInput(val) {
+    return Number(String(val || '').replace(/\D/g, '')) || 0;
+  }
+  function formatPaidInput(el) {
+    const raw = String(el.value || '').replace(/\D/g, '');
+    el.value = raw ? Number(raw).toLocaleString('id-ID') : '';
+    updateChange();
+  }
+  window.updateChange = function () {
+    const total = state.cart.reduce((s, i) => s + i.subtotal, 0);
+    const paid = parseRupiahInput(document.getElementById('inputPaid').value);
+    const info = document.getElementById('changeInfo');
+    if (paid > 0 && total > 0) {
+      const d = paid - total;
+      info.textContent = d >= 0 ? 'Kembalian: ' + rp(d) : 'Kurang: ' + rp(Math.abs(d));
+      info.style.color = d >= 0 ? 'var(--ok)' : 'var(--danger)';
+    } else {
+      info.textContent = '';
+    }
+  };
+  const _origSaveOrder = window.saveOrder;
+  window.saveOrder = function (shouldPrint) {
+    const paidEl = document.getElementById('inputPaid');
+    const cleanPaid = parseRupiahInput(paidEl.value);
+    paidEl.value = cleanPaid > 0 ? String(cleanPaid) : '';
+    _origSaveOrder(shouldPrint);
+  };
+</script>
 </body>
 </html>
