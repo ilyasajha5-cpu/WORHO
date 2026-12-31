@@ -1,0 +1,19 @@
+﻿{
+  "name": "WORHO Kasir",
+  "short_name": "WORHO",
+  "description": "Aplikasi kasir offline kedai WORHO (Mie Pangsit, Mie Jebew, Makanan & Minuman)",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#e11d48",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
