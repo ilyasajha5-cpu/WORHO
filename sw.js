@@ -1,4 +1,4 @@
-const CACHE_NAME = 'worho-pos-v10';
+const CACHE_NAME = 'worho-pos-v11';
 const ASSETS = [
   './',
   './index.html',
