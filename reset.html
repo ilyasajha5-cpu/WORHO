@@ -1,13 +1,31 @@
-﻿<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reset WORHO</title></head><body><p>Membersihkan cache WORHO...</p><script>
-(async()=>{
-  if('serviceWorker' in navigator){
-    const regs = await navigator.serviceWorker.getRegistrations();
-    for(const r of regs) await r.unregister();
-  }
-  if(window.caches){
-    const ks = await caches.keys();
-    for(const k of ks) await caches.delete(k);
-  }
-  location.replace('./?fresh=' + Date.now());
-})();
-</script></body></html>
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Reset Cache WORHO</title>
+  <style>body{font-family:sans-serif;background:#faf7f2;color:#1c1917;padding:32px;text-align:center}</style>
+</head>
+<body>
+  <h3>Membersihkan cache &amp; Service Worker WORHO...</h3>
+  <p id="st">Memproses...</p>
+  <script>
+    (async () => {
+      try {
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          for (const r of regs) await r.unregister();
+        }
+        if (window.caches) {
+          const keys = await caches.keys();
+          for (const k of keys) await caches.delete(k);
+        }
+        document.getElementById('st').textContent = 'Selesai. Mengalihkan...';
+      } catch (e) {
+        document.getElementById('st').textContent = 'Catatan: ' + e.message;
+      }
+      setTimeout(() => location.replace('./index.html?v12=' + Date.now()), 400);
+    })();
+  </script>
+</body>
+</html>
