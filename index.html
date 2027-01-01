@@ -197,7 +197,7 @@
       <div class="brand">
         <div class="brand-mark">W</div>
         <div>
-          <div class="brand-title">WORHO <span class="v-pill">v16</span></div>
+          <div class="brand-title">WORHO <span class="v-pill">v17</span></div>
           <div class="brand-sub"><span id="netDot" class="dot"></span><span id="offlineBadge">Offline Ready</span></div>
         </div>
       </div>
@@ -512,12 +512,12 @@
     out.push(line);
     if (cfg.footer) out.push(c(cfg.footer));
     // Jarak bawah ekstra agar saat disobek tidak mepet kalimat Terima kasih
-    out.push('', '', '', '', '', c(' '));
+    out.push('', '', c(' '));
     return out.join('\n');
   };
 
   window.printOrder = async function (order) {
-    const text = window.buildReceiptText(order) + '\n\n\n';
+    const text = window.buildReceiptText(order) + '\n';
     if (state.printer.mode === 'bluetooth' && state.btChar) {
       try {
         const d = new TextEncoder().encode(text);
@@ -530,7 +530,7 @@
     pa.style.width = state.printer.paper + 'mm';
     pa.style.fontSize = state.printer.fontSize + 'px';
     pa.style.padding = state.printer.margin + 'px';
-    pa.style.paddingBottom = '28mm';
+    pa.style.paddingBottom = '10mm';
     pa.innerHTML = `<pre style="margin:0;white-space:pre-wrap;">${esc(text)}</pre>`;
     window.print();
   };
