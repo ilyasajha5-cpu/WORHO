@@ -197,7 +197,7 @@
       <div class="brand">
         <div class="brand-mark">W</div>
         <div>
-          <div class="brand-title">WORHO <span class="v-pill">v15</span></div>
+          <div class="brand-title">WORHO <span class="v-pill">v16</span></div>
           <div class="brand-sub"><span id="netDot" class="dot"></span><span id="offlineBadge">Offline Ready</span></div>
         </div>
       </div>
@@ -427,7 +427,7 @@
 
     function setReportAllDates(){repDate.value='';renderReport();}
     function setReportToday(){repDate.value=todayStr();renderReport();}
-    function renderReport(){const owners=new Set(['A','B']);state.products.forEach(p=>owners.add(p.owner));state.orders.forEach(o=>o.items.forEach(i=>owners.add(i.owner)));const cur=repOwner.value||'ALL';repOwner.innerHTML='<option value="ALL">Semua Pemilik</option>'+Array.from(owners).map(o=>`<option value="${esc(o)}">Pemilik ${esc(o)}</option>`).join('');repOwner.value=Array.from(repOwner.options).some(x=>x.value===cur)?cur:'ALL';const fDate=repDate.value,fOwner=repOwner.value,dateOrders=state.orders.filter(o=>!fDate||o.date===fDate);let rev=0,qty=0,tx=0;const byOwner={};dateOrders.forEach(o=>{let hit=false;o.items.forEach(i=>{byOwner[i.owner]=byOwner[i.owner]||{rev:0,qty:0};byOwner[i.owner].rev+=i.subtotal;byOwner[i.owner].qty+=i.qty;if(fOwner==='ALL'||i.owner===fOwner){rev+=i.subtotal;qty+=i.qty;hit=true;}});if(hit)tx++;});kpiRevenue.textContent=rp(rev);kpiQty.textContent=qty;kpiTx.textContent=tx;ownerSummary.innerHTML=Object.keys(byOwner).sort().map(k=>`<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);"><span>Pemilik <strong>${esc(k)}</strong> · ${byOwner[k].qty} porsi</span><strong style="color:var(--accent);">${rp(byOwner[k].rev)}</strong></div>`).join('')||'<div style="color:var(--muted);font-size:13px;">Belum ada penjualan.</div>';const list=dateOrders.filter(o=>fOwner==='ALL'||o.items.some(i=>i.owner===fOwner));orderHistory.innerHTML=list.map(o=>{const items=o.items.filter(i=>fOwner==='ALL'||i.owner===fOwner);const sum=items.reduce((s,i)=>s+i.subtotal,0);return`<div style="padding:12px 0;border-bottom:1px solid var(--border);"><div style="display:flex;justify-content:space-between;"><strong>#${o.queue} · ${esc(o.customer)}</strong><strong style="color:var(--accent);">${rp(sum)}</strong></div><div style="font-size:11px;color:var(--muted);margin:3px 0 6px;">${o.date} ${o.time} · ${o.payMethod}</div><div style="font-size:12px;">${items.map(i=>`<div>· ${esc(i.name)} ×${i.qty} [${esc(i.owner)}] ${i.level?'('+esc(i.level)+')':''} ${i.toppings?.length?'+'+i.toppings.map(t=>t.name).join(', '):''}</div>`).join('')}</div><div style="display:flex;gap:6px;margin-top:8px;"><button class="sm" onclick="reprintOrder('${o.id}')">Cetak Ulang</button><button class="sm danger" onclick="deleteOrder('${o.id}')">Hapus</button></div></div>`;}).join('')||'<div style="color:var(--muted);font-size:13px;">Tidak ada transaksi.</div>';}
+    function renderReport(){const owners=new Set();state.products.forEach(p=>owners.add(p.owner));state.orders.forEach(o=>o.items.forEach(i=>owners.add(i.owner)));const cur=repOwner.value||'ALL';repOwner.innerHTML='<option value="ALL">Semua Pemilik</option>'+Array.from(owners).map(o=>`<option value="${esc(o)}">Pemilik ${esc(o)}</option>`).join('');repOwner.value=Array.from(repOwner.options).some(x=>x.value===cur)?cur:'ALL';const fDate=repDate.value,fOwner=repOwner.value,dateOrders=state.orders.filter(o=>!fDate||o.date===fDate);let rev=0,qty=0,tx=0;const byOwner={};dateOrders.forEach(o=>{let hit=false;o.items.forEach(i=>{byOwner[i.owner]=byOwner[i.owner]||{rev:0,qty:0};byOwner[i.owner].rev+=i.subtotal;byOwner[i.owner].qty+=i.qty;if(fOwner==='ALL'||i.owner===fOwner){rev+=i.subtotal;qty+=i.qty;hit=true;}});if(hit)tx++;});kpiRevenue.textContent=rp(rev);kpiQty.textContent=qty;kpiTx.textContent=tx;ownerSummary.innerHTML=Object.keys(byOwner).sort().map(k=>`<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);"><span>Pemilik <strong>${esc(k)}</strong> · ${byOwner[k].qty} porsi</span><strong style="color:var(--accent);">${rp(byOwner[k].rev)}</strong></div>`).join('')||'<div style="color:var(--muted);font-size:13px;">Belum ada penjualan.</div>';const list=dateOrders.filter(o=>fOwner==='ALL'||o.items.some(i=>i.owner===fOwner));orderHistory.innerHTML=list.map(o=>{const items=o.items.filter(i=>fOwner==='ALL'||i.owner===fOwner);const sum=items.reduce((s,i)=>s+i.subtotal,0);return`<div style="padding:12px 0;border-bottom:1px solid var(--border);"><div style="display:flex;justify-content:space-between;"><strong>#${o.queue} · ${esc(o.customer)}</strong><strong style="color:var(--accent);">${rp(sum)}</strong></div><div style="font-size:11px;color:var(--muted);margin:3px 0 6px;">${o.date} ${o.time} · ${o.payMethod}</div><div style="font-size:12px;">${items.map(i=>`<div>· ${esc(i.name)} ×${i.qty} [${esc(i.owner)}] ${i.level?'('+esc(i.level)+')':''} ${i.toppings?.length?'+'+i.toppings.map(t=>t.name).join(', '):''}</div>`).join('')}</div><div style="display:flex;gap:6px;margin-top:8px;"><button class="sm" onclick="reprintOrder('${o.id}')">Cetak Ulang</button><button class="sm danger" onclick="deleteOrder('${o.id}')">Hapus</button></div></div>`;}).join('')||'<div style="color:var(--muted);font-size:13px;">Tidak ada transaksi.</div>';}
     function reprintOrder(id){const o=state.orders.find(x=>x.id===id);if(o)printOrder(o);}
     function deleteOrder(id){if(!confirm('Hapus transaksi?'))return;state.orders=state.orders.filter(o=>o.id!==id);saveJSON(KEY_ORDERS,state.orders);renderReport();}
     function clearAllOrders(){if(!confirm('Hapus semua riwayat?'))return;state.orders=[];saveJSON(KEY_ORDERS,state.orders);renderReport();}
@@ -477,6 +477,66 @@
     paidEl.value = cleanPaid > 0 ? String(cleanPaid) : '';
     _origSaveOrder(shouldPrint);
   };
+</script>
+<script id="worho-patch-v16">
+  function fmtDateDMY(iso) {
+    if (!iso || !iso.includes('-')) return iso || '';
+    const p = iso.split('-');
+    return p.length === 3 ? `${p[2]}-${p[1]}-${p[0]}` : iso;
+  }
+
+  window.buildReceiptText = function (order, cfg = state.printer) {
+    const w = cfg.paper === '80' ? 48 : 32;
+    const line = '-'.repeat(w);
+    const c = (s) => (s.length >= w ? s : ' '.repeat(Math.floor((w - s.length) / 2)) + s);
+    const lr = (l, r) => l + ' '.repeat(Math.max(1, w - l.length - r.length)) + r;
+    const out = [c(cfg.header || 'WORHO')];
+    if (cfg.subHeader) out.push(c(cfg.subHeader));
+    out.push(line);
+    if (cfg.showQueue) out.push(c('ANTRIAN #' + order.queue));
+    out.push(lr('Waktu', fmtDateDMY(order.date) + ' ' + order.time));
+    out.push(lr('Customer', order.customer));
+    out.push(line);
+    order.items.forEach((i) => {
+      out.push(i.name + (cfg.showOwner ? ` [${i.owner}]` : ''));
+      out.push(lr(`${i.qty} x ${Number(i.unitPrice).toLocaleString('id-ID')}`, Number(i.subtotal).toLocaleString('id-ID')));
+      if (cfg.showDetails) {
+        if (i.level) out.push('  ' + i.level);
+        if (i.toppings && i.toppings.length) out.push('  +' + i.toppings.map((t) => t.name).join(', '));
+      }
+    });
+    out.push(line);
+    out.push(lr('TOTAL', rp(order.total)));
+    out.push(lr('Bayar (' + order.payMethod + ')', rp(order.paid || order.total)));
+    if (order.paid > 0) out.push(lr('Kembalian', rp(order.change)));
+    out.push(line);
+    if (cfg.footer) out.push(c(cfg.footer));
+    // Jarak bawah ekstra agar saat disobek tidak mepet kalimat Terima kasih
+    out.push('', '', '', '', '', c(' '));
+    return out.join('\n');
+  };
+
+  window.printOrder = async function (order) {
+    const text = window.buildReceiptText(order) + '\n\n\n';
+    if (state.printer.mode === 'bluetooth' && state.btChar) {
+      try {
+        const d = new TextEncoder().encode(text);
+        for (let i = 0; i < d.length; i += 100) await state.btChar.writeValue(d.slice(i, i + 100));
+        toast('Dikirim ke Bluetooth');
+        return;
+      } catch {}
+    }
+    const pa = document.getElementById('printArea');
+    pa.style.width = state.printer.paper + 'mm';
+    pa.style.fontSize = state.printer.fontSize + 'px';
+    pa.style.padding = state.printer.margin + 'px';
+    pa.style.paddingBottom = '28mm';
+    pa.innerHTML = `<pre style="margin:0;white-space:pre-wrap;">${esc(text)}</pre>`;
+    window.print();
+  };
+
+  if (typeof updateReceiptPreview === 'function') updateReceiptPreview();
+  if (typeof renderReport === 'function') renderReport();
 </script>
 </body>
 </html>
