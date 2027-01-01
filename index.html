@@ -9,7 +9,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./icon.svg" />
-  <title>WORHO — Kasir v14</title>
+  <title>WORHO — Kasir v19</title>
   <style>
     :root, [data-theme="default"] {
       --bg:#faf7f2; --surface:#ffffff; --surface-soft:#f3eee6; --text:#1c1917; --muted:#78716c;
@@ -197,7 +197,7 @@
       <div class="brand">
         <div class="brand-mark">W</div>
         <div>
-          <div class="brand-title">WORHO <span class="v-pill">v18</span></div>
+          <div class="brand-title">WORHO <span class="v-pill">v19</span></div>
           <div class="brand-sub"><span id="netDot" class="dot"></span><span id="offlineBadge">Offline Ready</span></div>
         </div>
       </div>
@@ -478,7 +478,8 @@
     _origSaveOrder(shouldPrint);
   };
 </script>
-<script id="worho-patch-v16">
+
+<script id="worho-patch-v19">
   function fmtDateDMY(iso) {
     if (!iso || !iso.includes('-')) return iso || '';
     const p = iso.split('-');
@@ -487,31 +488,73 @@
 
   window.buildReceiptText = function (order, cfg = state.printer) {
     const w = cfg.paper === '80' ? 48 : 32;
-    const line = '-'.repeat(w);
-    const c = (s) => (s.length >= w ? s : ' '.repeat(Math.floor((w - s.length) / 2)) + s);
-    const lr = (l, r) => l + ' '.repeat(Math.max(1, w - l.length - r.length)) + r;
-    const out = [c(cfg.header || 'WORHO')];
-    if (cfg.subHeader) out.push(c(cfg.subHeader));
-    out.push(line);
-    if (cfg.showQueue) out.push(c('ANTRIAN #' + order.queue));
-    out.push(lr('Waktu', fmtDateDMY(order.date) + ' ' + order.time));
-    out.push(lr('Customer', order.customer));
-    out.push(line);
-    order.items.forEach((i) => {
-      out.push(i.name + (cfg.showOwner ? ` [${i.owner}]` : ''));
-      out.push(lr(`${i.qty} x ${Number(i.unitPrice).toLocaleString('id-ID')}`, Number(i.subtotal).toLocaleString('id-ID')));
+    const dash = '-'.repeat(w);
+    const eq = '='.repeat(w);
+    const c = (s) => {
+      const str = String(s || '');
+      return str.length >= w ? str : ' '.repeat(Math.floor((w - str.length) / 2)) + str;
+    };
+    const lr = (l, r) => {
+      const ls = String(l || '');
+      const rs = String(r || '');
+      return ls + ' '.repeat(Math.max(1, w - ls.length - rs.length)) + rs;
+    };
+
+    const dateCompact = (order.date || todayStr()).replace(/-/g, '');
+    const qPad = String(order.queue || 1).padStart(4, '0');
+    const noStruk = `WRH-${dateCompact}-${qPad}`;
+
+    const out = [
+      c(`* ${cfg.header || 'WORHO'} *`)
+    ];
+    if (cfg.subHeader) {
+      out.push(c(cfg.subHeader));
+    }
+    out.push(dash);
+    if (cfg.showQueue) {
+      out.push(c(`=== ANTRIAN #${String(order.queue || 1).padStart(2, '0')} ===`));
+    }
+    out.push(lr('No. Struk', noStruk));
+    out.push(lr('Waktu', `${fmtDateDMY(order.date)} ${order.time}`));
+    out.push(lr('Pelanggan', order.customer || 'Umum'));
+    out.push(dash);
+
+    (order.items || []).forEach((i) => {
+      const ownerTag = cfg.showOwner && i.owner ? ` [${i.owner}]` : '';
+      out.push(`${i.name}${ownerTag}`);
+
+      const topSum = (i.toppings || []).reduce((s, t) => s + Number(t.price || 0), 0);
+      const baseUnit = Number(i.unitPrice || 0) - topSum;
+      const baseTotal = baseUnit * Number(i.qty || 1);
+
+      out.push(lr(` ${i.qty} x ${baseUnit.toLocaleString('id-ID')}`, baseTotal.toLocaleString('id-ID')));
+
       if (cfg.showDetails) {
-        if (i.level) out.push('  ' + i.level);
-        if (i.toppings && i.toppings.length) out.push('  +' + i.toppings.map((t) => t.name).join(', '));
+        if (i.level) {
+          out.push(`  - ${i.level}`);
+        }
+        if (i.toppings && i.toppings.length) {
+          i.toppings.forEach((t) => {
+            const tPrice = Number(t.price || 0) * Number(i.qty || 1);
+            out.push(lr(`  + ${t.name}`, tPrice.toLocaleString('id-ID')));
+          });
+        }
       }
     });
-    out.push(line);
+
+    out.push(eq);
     out.push(lr('TOTAL', rp(order.total)));
-    out.push(lr('Bayar (' + order.payMethod + ')', rp(order.paid || order.total)));
-    if (order.paid > 0) out.push(lr('Kembalian', rp(order.change)));
-    out.push(line);
-    if (cfg.footer) out.push(c(cfg.footer));
-    // Jarak bawah ekstra agar saat disobek tidak mepet kalimat Terima kasih
+    out.push(lr(`Bayar (${order.payMethod || 'Tunai'})`, rp(order.paid || order.total)));
+    if (order.paid > 0) {
+      out.push(lr('Kembalian', rp(order.change)));
+    }
+    out.push(eq);
+
+    if (cfg.footer) {
+      out.push(c(cfg.footer));
+    }
+    out.push(dash);
+    // Jarak 3 baris kosong di bawah footer agar rapi saat disobek
     out.push('', '', '', c(' '));
     return out.join('\n');
   };
@@ -521,7 +564,9 @@
     if (state.printer.mode === 'bluetooth' && state.btChar) {
       try {
         const d = new TextEncoder().encode(text);
-        for (let i = 0; i < d.length; i += 100) await state.btChar.writeValue(d.slice(i, i + 100));
+        for (let i = 0; i < d.length; i += 100) {
+          await state.btChar.writeValue(d.slice(i, i + 100));
+        }
         toast('Dikirim ke Bluetooth');
         return;
       } catch {}
