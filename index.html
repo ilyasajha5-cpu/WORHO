@@ -9,7 +9,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./WORHO.png" type="image/png" />
   <link rel="apple-touch-icon" href="./WORHO.png" />
-  <title>WORHO — Kasir v20</title>
+  <title>WORHO — Kasir v21</title>
   <style>
     :root, [data-theme="default"] {
       --bg:#faf7f2; --surface:#ffffff; --surface-soft:#f3eee6; --text:#1c1917; --muted:#78716c;
@@ -197,7 +197,7 @@
       <div class="brand">
         <div class="brand-mark" style="background:#111;overflow:hidden;padding:2px;"><img src="./WORHO.png" alt="WORHO" style="width:100%;height:100%;object-fit:contain;" onerror="this.parentElement.textContent='W';" /></div>
         <div>
-          <div class="brand-title">WORHO <span class="v-pill">v20</span></div>
+          <div class="brand-title">WORHO <span class="v-pill">v21</span></div>
           <div class="brand-sub"><span id="netDot" class="dot"></span><span id="offlineBadge">Offline Ready</span></div>
         </div>
       </div>
@@ -489,13 +489,15 @@
 </script>
 
 
-<script id="worho-patch-v20">
+
+<script id="worho-patch-v21">
   (function () {
     const KEY_RECEIPT_LOGO = 'worho_receipt_logo_v1';
 
     function getReceiptLogo() {
       return localStorage.getItem(KEY_RECEIPT_LOGO) || '';
     }
+
     function syncReceiptLogoUI() {
       const logo = getReceiptLogo();
       const thumb = document.getElementById('prLogoThumb');
@@ -504,7 +506,7 @@
       if (logo) {
         thumb.src = logo;
         thumb.style.display = 'block';
-        txt.textContent = 'Logo nota aktif';
+        txt.textContent = 'Logo nota aktif (siap cetak BT & Sistem)';
       } else {
         thumb.removeAttribute('src');
         thumb.style.display = 'none';
@@ -513,8 +515,8 @@
     }
 
     const fileInp = document.getElementById('prLogoFile');
-    if (fileInp && !fileInp.dataset.bound) {
-      fileInp.dataset.bound = '1';
+    if (fileInp && !fileInp.dataset.boundV21) {
+      fileInp.dataset.boundV21 = '1';
       fileInp.addEventListener('change', (ev) => {
         const f = ev.target.files && ev.target.files[0];
         if (!f) return;
@@ -522,12 +524,15 @@
         r.onload = () => {
           const img = new Image();
           img.onload = () => {
-            const maxW = 260, maxH = 120;
+            const maxW = 240, maxH = 120;
             const ratio = Math.min(maxW / img.width, maxH / img.height, 1);
             const c = document.createElement('canvas');
             c.width = Math.round(img.width * ratio);
             c.height = Math.round(img.height * ratio);
-            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, c.width, c.height);
+            ctx.drawImage(img, 0, 0, c.width, c.height);
             localStorage.setItem(KEY_RECEIPT_LOGO, c.toDataURL('image/png'));
             syncReceiptLogoUI();
             if (typeof updateReceiptPreview === 'function') updateReceiptPreview();
@@ -541,13 +546,65 @@
     }
 
     const btnClr = document.getElementById('btnClearReceiptLogo');
-    if (btnClr && !btnClr.dataset.bound) {
-      btnClr.dataset.bound = '1';
+    if (btnClr && !btnClr.dataset.boundV21) {
+      btnClr.dataset.boundV21 = '1';
       btnClr.addEventListener('click', () => {
         localStorage.removeItem(KEY_RECEIPT_LOGO);
         syncReceiptLogoUI();
         if (typeof updateReceiptPreview === 'function') updateReceiptPreview();
         if (typeof toast === 'function') toast('Logo nota dihapus');
+      });
+    }
+
+    // Konversi data URL gambar ke perintah raster bitmap ESC/POS (GS v 0)
+    async function imageToEscPosRaster(dataUrl, paperMm) {
+      if (!dataUrl) return null;
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          const maxDots = paperMm === '80' ? 384 : 240;
+          const scale = Math.min(maxDots / img.width, 1);
+          const rawW = Math.max(8, Math.round(img.width * scale));
+          const w = Math.ceil(rawW / 8) * 8;
+          const h = Math.max(8, Math.round(img.height * scale));
+
+          const c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          const offsetX = Math.floor((w - rawW) / 2);
+          ctx.drawImage(img, offsetX, 0, rawW, h);
+
+          const px = ctx.getImageData(0, 0, w, h).data;
+          const bytesPerRow = w / 8;
+          const out = new Uint8Array(8 + bytesPerRow * h);
+
+          // ESC/POS: GS v 0 m xL xH yL yH
+          out[0] = 0x1d; out[1] = 0x76; out[2] = 0x30; out[3] = 0x00;
+          out[4] = bytesPerRow & 0xff; out[5] = (bytesPerRow >> 8) & 0xff;
+          out[6] = h & 0xff; out[7] = (h >> 8) & 0xff;
+
+          let idx = 8;
+          for (let y = 0; y < h; y++) {
+            for (let bx = 0; bx < bytesPerRow; bx++) {
+              let byte = 0;
+              for (let bit = 0; bit < 8; bit++) {
+                const x = bx * 8 + bit;
+                const p = (y * w + x) * 4;
+                const gray = 0.299 * px[p] + 0.587 * px[p + 1] + 0.114 * px[p + 2];
+                const alpha = px[p + 3];
+                if (alpha > 128 && gray < 150) byte |= (0x80 >> bit);
+              }
+              out[idx++] = byte;
+            }
+          }
+          resolve(out);
+        };
+        img.onerror = () => resolve(null);
+        img.src = dataUrl;
       });
     }
 
@@ -639,18 +696,43 @@
       el.innerHTML = logoHtml + `<pre style="margin:0;white-space:pre-wrap;font-family:inherit;">${esc(sample)}</pre>`;
     };
 
+    async function writeBtChunks(bytes) {
+      const chunkSize = 80;
+      for (let i = 0; i < bytes.length; i += chunkSize) {
+        const chunk = bytes.slice(i, i + chunkSize);
+        if (state.btChar.writeValueWithoutResponse) {
+          await state.btChar.writeValueWithoutResponse(chunk);
+        } else {
+          await state.btChar.writeValue(chunk);
+        }
+        await new Promise((r) => setTimeout(r, 15));
+      }
+    }
+
     window.printOrder = async function (order) {
       const text = window.buildReceiptText(order) + '\n';
+      const logo = getReceiptLogo();
+
       if (state.printer.mode === 'bluetooth' && state.btChar) {
         try {
+          if (logo) {
+            const raster = await imageToEscPosRaster(logo, state.printer.paper);
+            if (raster) {
+              await writeBtChunks(new Uint8Array([0x1b, 0x61, 0x01]));
+              await writeBtChunks(raster);
+              await writeBtChunks(new Uint8Array([0x0a, 0x1b, 0x61, 0x00]));
+            }
+          }
           const d = new TextEncoder().encode(text);
-          for (let i = 0; i < d.length; i += 100) await state.btChar.writeValue(d.slice(i, i + 100));
-          toast('Dikirim ke Bluetooth');
+          await writeBtChunks(d);
+          toast('Nota & Logo dikirim ke Bluetooth');
           return;
-        } catch {}
+        } catch (err) {
+          console.error('BT Print Error:', err);
+        }
       }
+
       const pa = document.getElementById('printArea');
-      const logo = getReceiptLogo();
       const logoHtml = logo ? `<div style="text-align:center;margin-bottom:6px;"><img src="${logo}" alt="Logo" style="max-width:44mm;max-height:20mm;object-fit:contain;" /></div>` : '';
       pa.style.width = state.printer.paper + 'mm';
       pa.style.fontSize = state.printer.fontSize + 'px';
