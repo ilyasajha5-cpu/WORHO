@@ -1,5 +1,5 @@
-const CACHE_NAME = 'worho-pos-v19';
-const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './reset.html'];
+const CACHE_NAME = 'worho-pos-v20';
+const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './WORHO.png', './reset.html'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)));

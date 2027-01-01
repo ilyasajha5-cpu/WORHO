@@ -7,9 +7,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="WORHO" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
-  <title>WORHO — Kasir v19</title>
+  <link rel="icon" href="./WORHO.png" type="image/png" />
+  <link rel="apple-touch-icon" href="./WORHO.png" />
+  <title>WORHO — Kasir v20</title>
   <style>
     :root, [data-theme="default"] {
       --bg:#faf7f2; --surface:#ffffff; --surface-soft:#f3eee6; --text:#1c1917; --muted:#78716c;
@@ -195,9 +195,9 @@
   <header>
     <div class="header-inner">
       <div class="brand">
-        <div class="brand-mark">W</div>
+        <div class="brand-mark" style="background:#111;overflow:hidden;padding:2px;"><img src="./WORHO.png" alt="WORHO" style="width:100%;height:100%;object-fit:contain;" onerror="this.parentElement.textContent='W';" /></div>
         <div>
-          <div class="brand-title">WORHO <span class="v-pill">v19</span></div>
+          <div class="brand-title">WORHO <span class="v-pill">v20</span></div>
           <div class="brand-sub"><span id="netDot" class="dot"></span><span id="offlineBadge">Offline Ready</span></div>
         </div>
       </div>
@@ -302,9 +302,18 @@
           <div class="eyebrow">Hardware &amp; Layout</div><h2 style="margin:0 0 12px;font-family:var(--font-serif);">Pengaturan Printer</h2>
           <div class="row"><div><label>Mode Koneksi</label><select id="prMode" onchange="updateReceiptPreview()"><option value="system">Sistem / USB / AirPrint</option><option value="bluetooth">Bluetooth Thermal (Android)</option></select></div><div><label>Ukuran Kertas</label><select id="prPaper" onchange="updateReceiptPreview()"><option value="58">58 mm (32 col)</option><option value="80">80 mm (48 col)</option></select></div></div>
           <div class="row" style="margin-top:10px;"><div><label>Font (px)</label><input type="number" id="prFontSize" min="9" max="18" value="12" oninput="updateReceiptPreview()" /></div><div><label>Margin (px)</label><input type="number" id="prMargin" min="0" max="20" value="4" oninput="updateReceiptPreview()" /></div></div>
-          <div style="margin-top:10px;"><label>Header Kedai</label><input type="text" id="prHeader" value="WORHO" oninput="updateReceiptPreview()" /></div>
-          <div style="margin-top:10px;"><label>Sub-Header / Alamat</label><input type="text" id="prSubHeader" oninput="updateReceiptPreview()" /></div>
-          <div style="margin-top:10px;"><label>Footer Struk</label><input type="text" id="prFooter" value="Terima kasih telah memesan!" oninput="updateReceiptPreview()" /></div>
+          <div style="margin-top:10px;">
+  <label>Logo Nota (Opsional · Tampil di Preview &amp; Cetak Sistem)</label>
+  <input type="file" id="prLogoFile" accept="image/*" />
+  <div style="display:flex;align-items:center;gap:8px;margin-top:6px;">
+    <img id="prLogoThumb" alt="Logo Nota" style="display:none;max-height:36px;max-width:120px;border-radius:6px;border:1px solid var(--border);background:#fff;padding:2px;" />
+    <span id="prLogoText" style="font-size:12px;color:var(--muted);flex:1;">Belum ada logo nota</span>
+    <button type="button" class="sm danger" id="btnClearReceiptLogo">Hapus Logo</button>
+  </div>
+</div>
+<div style="margin-top:10px;"><label>Header Kedai</label><input type="text" id="prHeader" value="WORHO" oninput="updateReceiptPreview()" /></div>
+          <div style="margin-top:10px;"><label>Sub-Header / Alamat</label><textarea id="prSubHeader" rows="2" placeholder="Contoh:&#10;Telp/WA: 0812-xxxx-xxxx&#10;Ajung Kalisat Jember" oninput="updateReceiptPreview()"></textarea></div>
+          <div style="margin-top:10px;"><label>Footer Struk</label><textarea id="prFooter" rows="2" placeholder="Contoh:&#10;Terima kasih telah memesan!&#10;Follow IG: @worho.atelier" oninput="updateReceiptPreview()">Terima kasih telah memesan!</textarea></div>
           <div style="display:grid;gap:7px;margin-top:12px;font-size:13px;">
             <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;color:var(--text);"><input type="checkbox" id="prShowQueue" style="width:auto;" onchange="updateReceiptPreview()" /> Tampilkan Nomor Antrian</label>
             <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;color:var(--text);"><input type="checkbox" id="prShowOwner" style="width:auto;" onchange="updateReceiptPreview()" /> Tampilkan Pemilik (A/B)</label>
@@ -479,109 +488,181 @@
   };
 </script>
 
-<script id="worho-patch-v19">
-  function fmtDateDMY(iso) {
-    if (!iso || !iso.includes('-')) return iso || '';
-    const p = iso.split('-');
-    return p.length === 3 ? `${p[2]}-${p[1]}-${p[0]}` : iso;
-  }
 
-  window.buildReceiptText = function (order, cfg = state.printer) {
-    const w = cfg.paper === '80' ? 48 : 32;
-    const dash = '-'.repeat(w);
-    const eq = '='.repeat(w);
-    const c = (s) => {
-      const str = String(s || '');
-      return str.length >= w ? str : ' '.repeat(Math.floor((w - str.length) / 2)) + str;
-    };
-    const lr = (l, r) => {
-      const ls = String(l || '');
-      const rs = String(r || '');
-      return ls + ' '.repeat(Math.max(1, w - ls.length - rs.length)) + rs;
-    };
+<script id="worho-patch-v20">
+  (function () {
+    const KEY_RECEIPT_LOGO = 'worho_receipt_logo_v1';
 
-    const dateCompact = (order.date || todayStr()).replace(/-/g, '');
-    const qPad = String(order.queue || 1).padStart(4, '0');
-    const noStruk = `WRH-${dateCompact}-${qPad}`;
-
-    const out = [
-      c(`* ${cfg.header || 'WORHO'} *`)
-    ];
-    if (cfg.subHeader) {
-      out.push(c(cfg.subHeader));
+    function getReceiptLogo() {
+      return localStorage.getItem(KEY_RECEIPT_LOGO) || '';
     }
-    out.push(dash);
-    if (cfg.showQueue) {
-      out.push(c(`=== ANTRIAN #${String(order.queue || 1).padStart(2, '0')} ===`));
-    }
-    out.push(lr('No. Struk', noStruk));
-    out.push(lr('Waktu', `${fmtDateDMY(order.date)} ${order.time}`));
-    out.push(lr('Pelanggan', order.customer || 'Umum'));
-    out.push(dash);
-
-    (order.items || []).forEach((i) => {
-      const ownerTag = cfg.showOwner && i.owner ? ` [${i.owner}]` : '';
-      out.push(`${i.name}${ownerTag}`);
-
-      const topSum = (i.toppings || []).reduce((s, t) => s + Number(t.price || 0), 0);
-      const baseUnit = Number(i.unitPrice || 0) - topSum;
-      const baseTotal = baseUnit * Number(i.qty || 1);
-
-      out.push(lr(` ${i.qty} x ${baseUnit.toLocaleString('id-ID')}`, baseTotal.toLocaleString('id-ID')));
-
-      if (cfg.showDetails) {
-        if (i.level) {
-          out.push(`  - ${i.level}`);
-        }
-        if (i.toppings && i.toppings.length) {
-          i.toppings.forEach((t) => {
-            const tPrice = Number(t.price || 0) * Number(i.qty || 1);
-            out.push(lr(`  + ${t.name}`, tPrice.toLocaleString('id-ID')));
-          });
-        }
+    function syncReceiptLogoUI() {
+      const logo = getReceiptLogo();
+      const thumb = document.getElementById('prLogoThumb');
+      const txt = document.getElementById('prLogoText');
+      if (!thumb || !txt) return;
+      if (logo) {
+        thumb.src = logo;
+        thumb.style.display = 'block';
+        txt.textContent = 'Logo nota aktif';
+      } else {
+        thumb.removeAttribute('src');
+        thumb.style.display = 'none';
+        txt.textContent = 'Belum ada logo nota (pakai teks header)';
       }
-    });
-
-    out.push(eq);
-    out.push(lr('TOTAL', rp(order.total)));
-    out.push(lr(`Bayar (${order.payMethod || 'Tunai'})`, rp(order.paid || order.total)));
-    if (order.paid > 0) {
-      out.push(lr('Kembalian', rp(order.change)));
     }
-    out.push(eq);
 
-    if (cfg.footer) {
-      out.push(c(cfg.footer));
+    const fileInp = document.getElementById('prLogoFile');
+    if (fileInp && !fileInp.dataset.bound) {
+      fileInp.dataset.bound = '1';
+      fileInp.addEventListener('change', (ev) => {
+        const f = ev.target.files && ev.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 260, maxH = 120;
+            const ratio = Math.min(maxW / img.width, maxH / img.height, 1);
+            const c = document.createElement('canvas');
+            c.width = Math.round(img.width * ratio);
+            c.height = Math.round(img.height * ratio);
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            localStorage.setItem(KEY_RECEIPT_LOGO, c.toDataURL('image/png'));
+            syncReceiptLogoUI();
+            if (typeof updateReceiptPreview === 'function') updateReceiptPreview();
+            if (typeof toast === 'function') toast('Logo nota disimpan');
+          };
+          img.src = r.result;
+        };
+        r.readAsDataURL(f);
+        ev.target.value = '';
+      });
     }
-    out.push(dash);
-    // Jarak 3 baris kosong di bawah footer agar rapi saat disobek
-    out.push('', '', '', c(' '));
-    return out.join('\n');
-  };
 
-  window.printOrder = async function (order) {
-    const text = window.buildReceiptText(order) + '\n';
-    if (state.printer.mode === 'bluetooth' && state.btChar) {
-      try {
-        const d = new TextEncoder().encode(text);
-        for (let i = 0; i < d.length; i += 100) {
-          await state.btChar.writeValue(d.slice(i, i + 100));
+    const btnClr = document.getElementById('btnClearReceiptLogo');
+    if (btnClr && !btnClr.dataset.bound) {
+      btnClr.dataset.bound = '1';
+      btnClr.addEventListener('click', () => {
+        localStorage.removeItem(KEY_RECEIPT_LOGO);
+        syncReceiptLogoUI();
+        if (typeof updateReceiptPreview === 'function') updateReceiptPreview();
+        if (typeof toast === 'function') toast('Logo nota dihapus');
+      });
+    }
+
+    function fmtDateDMY(iso) {
+      if (!iso || !iso.includes('-')) return iso || '';
+      const p = iso.split('-');
+      return p.length === 3 ? `${p[2]}-${p[1]}-${p[0]}` : iso;
+    }
+
+    window.buildReceiptText = function (order, cfg = state.printer) {
+      const w = cfg.paper === '80' ? 48 : 32;
+      const dash = '-'.repeat(w);
+      const eq = '='.repeat(w);
+      const c = (s) => {
+        const str = String(s || '').trim();
+        if (!str) return '';
+        return str.length >= w ? str : ' '.repeat(Math.floor((w - str.length) / 2)) + str;
+      };
+      const lr = (l, r) => {
+        const ls = String(l || '');
+        const rs = String(r || '');
+        return ls + ' '.repeat(Math.max(1, w - ls.length - rs.length)) + rs;
+      };
+
+      const dateCompact = (order.date || todayStr()).replace(/-/g, '');
+      const qPad = String(order.queue || 1).padStart(4, '0');
+      const noStruk = `WRH-${dateCompact}-${qPad}`;
+
+      const out = [c(`* ${cfg.header || 'WORHO'} *`)];
+      if (cfg.subHeader) {
+        String(cfg.subHeader).split(/\r?\n/).forEach((ln) => {
+          if (ln.trim()) out.push(c(ln));
+        });
+      }
+      out.push(dash);
+      if (cfg.showQueue) out.push(c(`=== ANTRIAN #${String(order.queue || 1).padStart(2, '0')} ===`));
+      out.push(lr('No. Struk', noStruk));
+      out.push(lr('Waktu', `${fmtDateDMY(order.date)} ${order.time}`));
+      out.push(lr('Pelanggan', order.customer || 'Umum'));
+      out.push(dash);
+
+      (order.items || []).forEach((i) => {
+        const ownerTag = cfg.showOwner && i.owner ? ` [${i.owner}]` : '';
+        out.push(`${i.name}${ownerTag}`);
+        const topSum = (i.toppings || []).reduce((s, t) => s + Number(t.price || 0), 0);
+        const baseUnit = Number(i.unitPrice || 0) - topSum;
+        const baseTotal = baseUnit * Number(i.qty || 1);
+        out.push(lr(` ${i.qty} x ${baseUnit.toLocaleString('id-ID')}`, baseTotal.toLocaleString('id-ID')));
+        if (cfg.showDetails) {
+          if (i.level) out.push(`  - ${i.level}`);
+          if (i.toppings && i.toppings.length) {
+            i.toppings.forEach((t) => {
+              const tPrice = Number(t.price || 0) * Number(i.qty || 1);
+              out.push(lr(`  + ${t.name}`, tPrice.toLocaleString('id-ID')));
+            });
+          }
         }
-        toast('Dikirim ke Bluetooth');
-        return;
-      } catch {}
-    }
-    const pa = document.getElementById('printArea');
-    pa.style.width = state.printer.paper + 'mm';
-    pa.style.fontSize = state.printer.fontSize + 'px';
-    pa.style.padding = state.printer.margin + 'px';
-    pa.style.paddingBottom = '16mm';
-    pa.innerHTML = `<pre style="margin:0;white-space:pre-wrap;">${esc(text)}</pre>`;
-    window.print();
-  };
+      });
 
-  if (typeof updateReceiptPreview === 'function') updateReceiptPreview();
-  if (typeof renderReport === 'function') renderReport();
+      out.push(eq);
+      out.push(lr('TOTAL', rp(order.total)));
+      out.push(lr(`Bayar (${order.payMethod || 'Tunai'})`, rp(order.paid || order.total)));
+      if (order.paid > 0) out.push(lr('Kembalian', rp(order.change)));
+      out.push(eq);
+
+      if (cfg.footer) {
+        String(cfg.footer).split(/\r?\n/).forEach((ln) => {
+          if (ln.trim()) out.push(c(ln));
+        });
+      }
+      out.push(dash);
+      out.push('', '', '', c(' '));
+      return out.join('\n');
+    };
+
+    window.updateReceiptPreview = function () {
+      const cfg = readPrinterForm();
+      const el = document.getElementById('receiptPreview');
+      if (!el) return;
+      el.style.maxWidth = cfg.paper === '80' ? '340px' : '240px';
+      el.style.fontSize = cfg.fontSize + 'px';
+      const logo = getReceiptLogo();
+      const sample = window.buildReceiptText({
+        date: todayStr(), time: '16:20', queue: state.queue.num, customer: 'Adit',
+        payMethod: 'Tunai', paid: 50000, change: 1000, total: 49000,
+        items: [{ name: 'Mie Jebew', owner: 'A', qty: 1, unitPrice: 19000, subtotal: 19000, level: 'Level 0', toppings: [{ name: 'Telur', price: 4000 }] }]
+      }, cfg);
+      const logoHtml = logo ? `<div style="text-align:center;margin-bottom:6px;"><img src="${logo}" alt="Logo" style="max-width:140px;max-height:60px;object-fit:contain;" /></div>` : '';
+      el.innerHTML = logoHtml + `<pre style="margin:0;white-space:pre-wrap;font-family:inherit;">${esc(sample)}</pre>`;
+    };
+
+    window.printOrder = async function (order) {
+      const text = window.buildReceiptText(order) + '\n';
+      if (state.printer.mode === 'bluetooth' && state.btChar) {
+        try {
+          const d = new TextEncoder().encode(text);
+          for (let i = 0; i < d.length; i += 100) await state.btChar.writeValue(d.slice(i, i + 100));
+          toast('Dikirim ke Bluetooth');
+          return;
+        } catch {}
+      }
+      const pa = document.getElementById('printArea');
+      const logo = getReceiptLogo();
+      const logoHtml = logo ? `<div style="text-align:center;margin-bottom:6px;"><img src="${logo}" alt="Logo" style="max-width:44mm;max-height:20mm;object-fit:contain;" /></div>` : '';
+      pa.style.width = state.printer.paper + 'mm';
+      pa.style.fontSize = state.printer.fontSize + 'px';
+      pa.style.padding = state.printer.margin + 'px';
+      pa.style.paddingBottom = '16mm';
+      pa.innerHTML = logoHtml + `<pre style="margin:0;white-space:pre-wrap;">${esc(text)}</pre>`;
+      window.print();
+    };
+
+    syncReceiptLogoUI();
+    window.updateReceiptPreview();
+  })();
 </script>
 </body>
 </html>
