@@ -9,7 +9,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./WORHO.png" type="image/png" />
   <link rel="apple-touch-icon" href="./WORHO.png" />
-  <title>WORHO — Kasir v26</title>
+  <title>WORHO — Kasir v27</title>
   <style>
     :root, [data-theme="default"] {
       --bg:#faf7f2; --surface:#ffffff; --surface-soft:#f3eee6; --text:#1c1917; --muted:#78716c;
@@ -292,6 +292,103 @@
   html[data-theme="crimson"] { --bg:#18070b; --surface:#260c12; --surface-soft:#38121b; --border:#591c2b; --text:#fff1f2; --muted:#fda4af; --accent:#e11d48; --accent-dark:#9f1239; --accent-soft:rgba(225,29,72,0.22); --ok:#4ade80; --danger:#fb7185; }
   html[data-theme="newspaper"] { --bg:#f4f4f0; --surface:#ffffff; --surface-soft:#e9e9e3; --border:#d1d1c7; --text:#1c1c1c; --muted:#52524e; --accent:#262626; --accent-dark:#000000; --accent-soft:rgba(38,38,38,0.1); --ok:#166534; --danger:#991b1b; }
 </style>
+<style id="worho-style-v27">
+  /* === LAYOUT 2: Left-Cart / Kidal Mode === */
+  @media (min-width: 900px) {
+    body[data-layout="left-cart"] .kasir-grid {
+      grid-template-columns: 360px 1fr !important;
+    }
+    body[data-layout="left-cart"] .kasir-grid > :first-child { order: 2; }
+    body[data-layout="left-cart"] .kasir-grid > :last-child { order: 1; }
+  }
+
+  /* === LAYOUT 3: Sidebar Pro (Menu Navigasi Samping Kiri) === */
+  @media (min-width: 820px) {
+    body[data-layout="sidebar"] main {
+      padding-left: 196px !important;
+      padding-bottom: 24px !important;
+    }
+    body[data-layout="sidebar"] nav.bottom-nav,
+    body[data-layout="sidebar"] .bottom-nav {
+      position: fixed !important;
+      top: 74px !important;
+      left: 12px !important;
+      bottom: auto !important;
+      right: auto !important;
+      width: 170px !important;
+      flex-direction: column !important;
+      border-radius: 18px !important;
+      padding: 10px !important;
+      gap: 6px !important;
+      transform: none !important;
+      z-index: 40 !important;
+    }
+    body[data-layout="sidebar"] .bottom-nav button,
+    body[data-layout="sidebar"] nav.bottom-nav button {
+      width: 100% !important;
+      justify-content: flex-start !important;
+      text-align: left !important;
+      padding: 11px 12px !important;
+    }
+  }
+
+  /* === LAYOUT 4: Top-Nav Clean (Navigasi di Bar Atas) === */
+  body[data-layout="top-nav"] main {
+    padding-top: 66px !important;
+    padding-bottom: 24px !important;
+  }
+  body[data-layout="top-nav"] nav.bottom-nav,
+  body[data-layout="top-nav"] .bottom-nav {
+    position: fixed !important;
+    top: 64px !important;
+    bottom: auto !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    max-width: 680px !important;
+    width: calc(100% - 24px) !important;
+    border-radius: 999px !important;
+    z-index: 40 !important;
+  }
+
+  /* === LAYOUT 5: Dual-Screen Wide (Fokus Menu) === */
+  @media (min-width: 900px) {
+    body[data-layout="wide-menu"] .kasir-grid {
+      grid-template-columns: 1fr 310px !important;
+    }
+  }
+
+  /* === LAYOUT 6: Single-Column (Focus Mode) === */
+  body[data-layout="single"] .kasir-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* === UI SKIN 2: Flat Crisp (Minimalis Tegas) === */
+  body[data-skin="flat"] .card,
+  body[data-skin="flat"] .kpi,
+  body[data-skin="flat"] .menu-tile,
+  body[data-skin="flat"] .theme-card {
+    box-shadow: none !important;
+    border-width: 1.5px !important;
+  }
+
+  /* === UI SKIN 3: Glass / Soft Floating === */
+  body[data-skin="glass"] .card,
+  body[data-skin="glass"] .kpi,
+  body[data-skin="glass"] .bottom-nav,
+  body[data-skin="glass"] nav.bottom-nav {
+    background: color-mix(in srgb, var(--surface) 78%, transparent) !important;
+    backdrop-filter: blur(12px) saturate(130%) !important;
+    -webkit-backdrop-filter: blur(12px) saturate(130%) !important;
+  }
+
+  /* === UI SKIN 4: Elevated Deep (Timbul) === */
+  body[data-skin="elevated"] .card,
+  body[data-skin="elevated"] .kpi,
+  body[data-skin="elevated"] .menu-tile {
+    box-shadow: 0 12px 28px -10px rgba(0,0,0,0.22), 0 4px 10px -4px rgba(0,0,0,0.12) !important;
+    border-color: transparent !important;
+  }
+</style>
 </head>
 <body>
   <header>
@@ -299,7 +396,7 @@
       <div class="brand">
         <div class="brand-mark" style="background:#111;overflow:hidden;padding:2px;"><img src="./WORHO.png" alt="WORHO" style="width:100%;height:100%;object-fit:contain;" onerror="this.parentElement.textContent='W';" /></div>
         <div>
-          <div class="brand-title">WORHO <span class="v-pill">v26</span></div>
+          <div class="brand-title">WORHO <span class="v-pill">v27</span></div>
           <div class="brand-sub"><span id="netDot" class="dot"></span><span id="offlineBadge">Offline Ready</span></div>
         </div>
       </div>
@@ -1210,5 +1307,92 @@
 </script>
 
 
+<script id="worho-patch-v27">
+  (function () {
+    const K_LAYOUT = 'worho_ui_layout_v1';
+    const K_SKIN = 'worho_ui_skin_v1';
+
+    function applyLayout(mode) {
+      const allowed = ['classic', 'left-cart', 'sidebar', 'top-nav', 'wide-menu', 'single'];
+      const m = allowed.includes(mode) ? mode : 'classic';
+      document.body.setAttribute('data-layout', m);
+      localStorage.setItem(K_LAYOUT, m);
+      const sel = document.getElementById('uiLayoutPreset');
+      if (sel) sel.value = m;
+    }
+
+    function applySkin(mode) {
+      const allowed = ['default', 'flat', 'glass', 'elevated'];
+      const m = allowed.includes(mode) ? mode : 'default';
+      document.body.setAttribute('data-skin', m);
+      localStorage.setItem(K_SKIN, m);
+      const sel = document.getElementById('uiSurfaceSkin');
+      if (sel) sel.value = m;
+    }
+
+    function mountV27Controls() {
+      const card = document.getElementById('v23StyleCard');
+      if (!card || document.getElementById('v27LayoutRow')) return;
+
+      const row = document.createElement('div');
+      row.id = 'v27LayoutRow';
+      row.className = 'row';
+      row.style.marginTop = '12px';
+      row.innerHTML = `
+        <div>
+          <label for="uiLayoutPreset">Gaya Struktur Aplikasi (Layout)</label>
+          <select id="uiLayoutPreset" onchange="window.__v27SetLayout(this.value)">
+            <option value="classic">Classic Split (Standar)</option>
+            <option value="left-cart">Left-Cart (Keranjang di Kiri)</option>
+            <option value="sidebar">Sidebar Pro (Menu Samping Kiri)</option>
+            <option value="top-nav">Top-Nav Clean (Menu di Atas)</option>
+            <option value="wide-menu">Dual-Screen Wide (Fokus Menu)</option>
+            <option value="single">Single-Column (1 Kolom Fokus)</option>
+          </select>
+        </div>
+        <div>
+          <label for="uiSurfaceSkin">Efek Visual Permukaan (Skin)</label>
+          <select id="uiSurfaceSkin" onchange="window.__v27SetSkin(this.value)">
+            <option value="default">Standard (Bayangan Halus)</option>
+            <option value="flat">Flat Crisp (Minimalis Tanpa Bayangan)</option>
+            <option value="glass">Glass / Soft Floating (Blur)</option>
+            <option value="elevated">Elevated Deep (Timbul)</option>
+          </select>
+        </div>
+      `;
+
+      const head = card.querySelector('.card-head');
+      if (head && head.nextSibling) {
+        card.insertBefore(row, head.nextSibling);
+      } else {
+        card.appendChild(row);
+      }
+    }
+
+    window.__v27SetLayout = applyLayout;
+    window.__v27SetSkin = applySkin;
+
+    // Hook Reset Default v23 agar ikut mereset layout & skin
+    const origReset = window.__v23ResetUI;
+    window.__v23ResetUI = function () {
+      if (typeof origReset === 'function') origReset();
+      applyLayout('classic');
+      applySkin('default');
+    };
+
+    function init() {
+      mountV27Controls();
+      applyLayout(localStorage.getItem(K_LAYOUT) || 'classic');
+      applySkin(localStorage.getItem(K_SKIN) || 'default');
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+    setTimeout(init, 250);
+  })();
+</script>
 </body>
 </html>
