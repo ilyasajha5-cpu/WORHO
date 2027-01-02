@@ -9,7 +9,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./WORHO.png" type="image/png" />
   <link rel="apple-touch-icon" href="./WORHO.png" />
-  <title>WORHO — Kasir v22</title>
+  <title>WORHO — Kasir v23</title>
   <style>
     :root, [data-theme="default"] {
       --bg:#faf7f2; --surface:#ffffff; --surface-soft:#f3eee6; --text:#1c1917; --muted:#78716c;
@@ -190,6 +190,95 @@
   }
   .v-pill { font-size: 10px; }
 </style>
+<style id="worho-style-v23">
+  :root {
+    --radius-card: 18px;
+    --radius-btn: 12px;
+  }
+  .card, .kpi { border-radius: var(--radius-card) !important; }
+  button, input, select, textarea, .menu-tile, .theme-card { border-radius: var(--radius-btn) !important; }
+
+  /* 1. Gaya Kartu Menu */
+  body[data-card-style="photo"] .menu-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important; }
+  body[data-card-style="photo"] .menu-thumb-wrap { height: 112px !important; }
+  body[data-card-style="photo"] .menu-thumb-emoji { font-size: 40px !important; }
+
+  body[data-card-style="list"] .menu-grid { grid-template-columns: 1fr !important; gap: 7px !important; }
+  body[data-card-style="list"] .menu-tile {
+    flex-direction: row !important; align-items: center !important; justify-content: space-between !important;
+    padding: 9px 12px !important; gap: 10px !important;
+  }
+  body[data-card-style="list"] .menu-tile > div:first-child { order: 3; flex-shrink: 0; }
+  body[data-card-style="list"] .menu-thumb-wrap { width: 42px !important; height: 42px !important; flex-shrink: 0; order: 1; }
+  body[data-card-style="list"] .menu-thumb-emoji { font-size: 20px !important; }
+  body[data-card-style="list"] .menu-name { flex: 1; order: 2; }
+  body[data-card-style="list"] .menu-price { order: 4; flex-shrink: 0; margin-left: 6px; }
+
+  body[data-card-style="compact"] .menu-grid { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)) !important; gap: 7px !important; }
+  body[data-card-style="compact"] .menu-tile { padding: 9px 10px !important; gap: 4px !important; }
+  body[data-card-style="compact"] .menu-thumb-wrap { display: none !important; }
+  body[data-card-style="compact"] .menu-name { font-size: 13px !important; }
+  body[data-card-style="compact"] .menu-price { font-size: 13px !important; }
+
+  /* 2. Mode High Contrast & Compact Density */
+  body[data-contrast="high"] { filter: contrast(1.12); }
+  body[data-contrast="high"] .card,
+  body[data-contrast="high"] .menu-tile,
+  body[data-contrast="high"] .kpi { border-width: 2px !important; border-color: var(--text) !important; }
+
+  body[data-density="compact"] main { padding: 10px !important; }
+  body[data-density="compact"] .card { padding: 11px !important; margin-bottom: 9px !important; }
+  body[data-density="compact"] .menu-grid { gap: 7px !important; }
+  body[data-density="compact"] .cart-item { padding: 7px 0 !important; }
+  body[data-density="compact"] button { padding: 7px 10px !important; }
+  body[data-density="compact"] input,
+  body[data-density="compact"] select { padding: 8px 10px !important; }
+
+  /* 5. Pilihan Font (menimpa lock sans-only sebelumnya jika user memilih font lain) */
+  html[data-font="sans"] body,
+  html[data-font="sans"] button,
+  html[data-font="sans"] input,
+  html[data-font="sans"] select,
+  html[data-font="sans"] textarea,
+  html[data-font="sans"] .brand-title,
+  html[data-font="sans"] .card-head h2,
+  html[data-font="sans"] .modal h2,
+  html[data-font="sans"] .total-box strong,
+  html[data-font="sans"] .kpi strong {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif !important;
+  }
+  html[data-font="serif"] body,
+  html[data-font="serif"] button,
+  html[data-font="serif"] input,
+  html[data-font="serif"] select,
+  html[data-font="serif"] textarea,
+  html[data-font="serif"] .brand-title,
+  html[data-font="serif"] .card-head h2,
+  html[data-font="serif"] .modal h2,
+  html[data-font="serif"] .total-box strong,
+  html[data-font="serif"] .kpi strong {
+    font-family: Georgia, "Times New Roman", serif !important;
+  }
+  html[data-font="mono"] body,
+  html[data-font="mono"] button,
+  html[data-font="mono"] input,
+  html[data-font="mono"] select,
+  html[data-font="mono"] textarea,
+  html[data-font="mono"] .brand-title,
+  html[data-font="mono"] .card-head h2,
+  html[data-font="mono"] .modal h2,
+  html[data-font="mono"] .total-box strong,
+  html[data-font="mono"] .kpi strong {
+    font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace !important;
+  }
+
+  .v23-accent-dots { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+  .v23-swatch {
+    width: 28px; height: 28px; border-radius: 999px !important; border: 2px solid var(--border) !important;
+    cursor: pointer; padding: 0 !important;
+  }
+  .v23-swatch.active { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text) !important; }
+</style>
 </head>
 <body>
   <header>
@@ -197,7 +286,7 @@
       <div class="brand">
         <div class="brand-mark" style="background:#111;overflow:hidden;padding:2px;"><img src="./WORHO.png" alt="WORHO" style="width:100%;height:100%;object-fit:contain;" onerror="this.parentElement.textContent='W';" /></div>
         <div>
-          <div class="brand-title">WORHO <span class="v-pill">v22</span></div>
+          <div class="brand-title">WORHO <span class="v-pill">v23</span></div>
           <div class="brand-sub"><span id="netDot" class="dot"></span><span id="offlineBadge">Offline Ready</span></div>
         </div>
       </div>
@@ -931,6 +1020,169 @@
     syncReceiptLogoUI();
     window.updateReceiptPreview();
     if (typeof window.renderReport === 'function') window.renderReport();
+  })();
+</script>
+<script id="worho-patch-v23">
+  (function () {
+    const K_CARD = 'worho_ui_card_style_v1';
+    const K_CONTRAST = 'worho_ui_contrast_v1';
+    const K_DENSITY = 'worho_ui_density_v1';
+    const K_RADIUS = 'worho_ui_radius_v1';
+    const K_ACCENT = 'worho_ui_accent_v1';
+
+    const ACCENT_PRESETS = [
+      { label: 'Bawaan Tema', val: '' },
+      { label: 'Marun', val: '#881337' },
+      { label: 'Hijau Botol', val: '#166534' },
+      { label: 'Biru Laut', val: '#0369a1' },
+      { label: 'Oranye', val: '#c2410c' },
+      { label: 'Ungu', val: '#7e22ce' },
+      { label: 'Hitam', val: '#0f172a' }
+    ];
+
+    function darkenHex(hex, pct) {
+      const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+      if (!m) return hex;
+      const f = (n) => Math.max(0, Math.round(n * (1 - pct))).toString(16).padStart(2, '0');
+      return '#' + f(parseInt(m[1], 16)) + f(parseInt(m[2], 16)) + f(parseInt(m[3], 16));
+    }
+
+    function applyCardStyle(style) {
+      const s = ['modern', 'photo', 'list', 'compact'].includes(style) ? style : 'modern';
+      document.body.setAttribute('data-card-style', s);
+      localStorage.setItem(K_CARD, s);
+      const sel = document.getElementById('uiCardStyle');
+      if (sel) sel.value = s;
+    }
+
+    function applyContrast(mode) {
+      const m = mode === 'high' ? 'high' : 'normal';
+      document.body.setAttribute('data-contrast', m);
+      localStorage.setItem(K_CONTRAST, m);
+      const chk = document.getElementById('uiHighContrast');
+      if (chk) chk.checked = m === 'high';
+    }
+
+    function applyDensity(mode) {
+      const m = mode === 'compact' ? 'compact' : 'normal';
+      document.body.setAttribute('data-density', m);
+      localStorage.setItem(K_DENSITY, m);
+      const chk = document.getElementById('uiCompactDensity');
+      if (chk) chk.checked = m === 'compact';
+    }
+
+    function applyRadius(px) {
+      const val = Math.min(28, Math.max(0, Number(px)));
+      document.documentElement.style.setProperty('--radius-card', val + 'px');
+      document.documentElement.style.setProperty('--radius-btn', Math.max(0, Math.round(val * 0.67)) + 'px');
+      localStorage.setItem(K_RADIUS, String(val));
+      const lbl = document.getElementById('uiRadiusVal');
+      const rng = document.getElementById('uiRadiusRange');
+      if (lbl) lbl.textContent = val + ' px';
+      if (rng) rng.value = String(val);
+    }
+
+    function applyCustomAccent(hex) {
+      const clean = (hex || '').trim();
+      localStorage.setItem(K_ACCENT, clean);
+      if (clean && /^#[0-9a-fA-F]{6}$/.test(clean)) {
+        document.documentElement.style.setProperty('--accent', clean);
+        document.documentElement.style.setProperty('--accent-dark', darkenHex(clean, 0.35));
+        document.documentElement.style.setProperty('--accent-soft', clean + '1f');
+      } else {
+        document.documentElement.style.removeProperty('--accent');
+        document.documentElement.style.removeProperty('--accent-dark');
+        document.documentElement.style.removeProperty('--accent-soft');
+      }
+      renderAccentDots();
+    }
+
+    function renderAccentDots() {
+      const box = document.getElementById('uiAccentDots');
+      if (!box) return;
+      const cur = localStorage.getItem(K_ACCENT) || '';
+      box.innerHTML = ACCENT_PRESETS.map((p) => {
+        const bg = p.val || 'linear-gradient(135deg,#e2e8f0,#94a3b8)';
+        const active = cur.toLowerCase() === p.val.toLowerCase() ? 'active' : '';
+        return `<button type="button" class="v23-swatch ${active}" title="${p.label}" style="background:${bg};" onclick="window.__v23SetAccent('${p.val}')"></button>`;
+      }).join('') + `<input type="color" id="uiAccentPicker" value="${cur || '#881337'}" title="Pilih Warna Bebas" style="width:36px;height:30px;padding:2px;cursor:pointer;" onchange="window.__v23SetAccent(this.value)" />`;
+    }
+
+    function ensureStyleCard() {
+      const prTab = document.getElementById('tab-printer');
+      if (!prTab || document.getElementById('v23StyleCard')) return;
+
+      const card = document.createElement('div');
+      card.id = 'v23StyleCard';
+      card.className = 'card';
+      card.innerHTML = `
+        <div class="card-head">
+          <div>
+            <div class="eyebrow">Atelier UI · v23</div>
+            <h2>Kustomisasi Tampilan Lanjutan</h2>
+          </div>
+          <button type="button" class="sm" onclick="window.__v23ResetUI()">Reset Default</button>
+        </div>
+        <div class="row">
+          <div>
+            <label for="uiCardStyle">Gaya Kartu Menu (Kasir)</label>
+            <select id="uiCardStyle" onchange="window.__v23SetCard(this.value)">
+              <option value="modern">Modern Card (Standar)</option>
+              <option value="photo">Photo Grid (Foto Besar)</option>
+              <option value="list">Classic List (Baris Cepat)</option>
+              <option value="compact">Compact Badge (Ringkas)</option>
+            </select>
+          </div>
+          <div>
+            <label for="uiRadiusRange">Kelengkungan Sudut (<span id="uiRadiusVal">18 px</span>)</label>
+            <input type="range" id="uiRadiusRange" min="0" max="28" step="2" value="18" oninput="window.__v23SetRadius(this.value)" style="padding:6px 0;" />
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;">
+          <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;color:var(--text);background:var(--surface-soft);padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-btn);cursor:pointer;">
+            <input type="checkbox" id="uiHighContrast" style="width:auto;" onchange="window.__v23SetContrast(this.checked ? 'high' : 'normal')" />
+            Mode Kontras Tinggi
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;color:var(--text);background:var(--surface-soft);padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-btn);cursor:pointer;">
+            <input type="checkbox" id="uiCompactDensity" style="width:auto;" onchange="window.__v23SetDensity(this.checked ? 'compact' : 'normal')" />
+            Mode Padat (Compact)
+          </label>
+        </div>
+        <div style="margin-top:12px;">
+          <label>Warna Aksen Kustom</label>
+          <div id="uiAccentDots" class="v23-accent-dots"></div>
+        </div>
+      `;
+
+      const firstCard = prTab.querySelector('.card');
+      if (firstCard && firstCard.parentNode) {
+        firstCard.parentNode.insertBefore(card, firstCard.nextSibling);
+      } else {
+        prTab.prepend(card);
+      }
+    }
+
+    window.__v23SetCard = applyCardStyle;
+    window.__v23SetContrast = applyContrast;
+    window.__v23SetDensity = applyDensity;
+    window.__v23SetRadius = applyRadius;
+    window.__v23SetAccent = applyCustomAccent;
+    window.__v23ResetUI = function () {
+      applyCardStyle('modern');
+      applyContrast('normal');
+      applyDensity('normal');
+      applyRadius(18);
+      applyCustomAccent('');
+      if (typeof applyFont === 'function') applyFont('sans');
+      if (typeof toast === 'function') toast('Tampilan direset ke standar');
+    };
+
+    ensureStyleCard();
+    applyCardStyle(localStorage.getItem(K_CARD) || 'modern');
+    applyContrast(localStorage.getItem(K_CONTRAST) || 'normal');
+    applyDensity(localStorage.getItem(K_DENSITY) || 'normal');
+    applyRadius(localStorage.getItem(K_RADIUS) ?? 18);
+    applyCustomAccent(localStorage.getItem(K_ACCENT) || '');
   })();
 </script>
 </body>
