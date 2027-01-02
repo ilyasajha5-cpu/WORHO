@@ -9,7 +9,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./WORHO.png" type="image/png" />
   <link rel="apple-touch-icon" href="./WORHO.png" />
-  <title>WORHO — Kasir v25</title>
+  <title>WORHO — Kasir v26</title>
   <style>
     :root, [data-theme="default"] {
       --bg:#faf7f2; --surface:#ffffff; --surface-soft:#f3eee6; --text:#1c1917; --muted:#78716c;
@@ -299,7 +299,7 @@
       <div class="brand">
         <div class="brand-mark" style="background:#111;overflow:hidden;padding:2px;"><img src="./WORHO.png" alt="WORHO" style="width:100%;height:100%;object-fit:contain;" onerror="this.parentElement.textContent='W';" /></div>
         <div>
-          <div class="brand-title">WORHO <span class="v-pill">v25</span></div>
+          <div class="brand-title">WORHO <span class="v-pill">v26</span></div>
           <div class="brand-sub"><span id="netDot" class="dot"></span><span id="offlineBadge">Offline Ready</span></div>
         </div>
       </div>
@@ -388,7 +388,7 @@
 
     <section id="tab-printer" class="tab-pane">
       <div class="card">
-        <div class="eyebrow">Tampilan</div><h2 style="margin:0 0 10px;font-family:var(--font-serif);">Pilihan Tema (10 Tema)</h2>
+        <div class="eyebrow">Tampilan</div><h2 style="margin:0 0 10px;font-family:var(--font-serif);">Pilihan Tema (20 Tema)</h2>
         <div class="theme-grid" id="themeGrid"></div>
         <div style="margin-top:12px;">
           <label for="fontSelect">Gaya Font</label>
@@ -457,7 +457,17 @@
       {id:'midnight',name:'Midnight Slate',colors:['#0b1220','#38bdf8','#fbbf24']},{id:'oled',name:'OLED Pitch',colors:['#000000','#f43f5e','#f59e0b']},
       {id:'clean',name:'Clean White',colors:['#f8fafc','#0f172a','#0284c7']},{id:'matcha',name:'Matcha Cafe',colors:['#f4f7f4','#2f6f4e','#8c6d1f']},
       {id:'sunset',name:'Sunset Amber',colors:['#fdf6f0','#c2410c','#d97706']},{id:'plum',name:'Royal Plum',colors:['#faf5ff','#7e22ce','#c026d3']},
-      {id:'nordic',name:'Nordic Frost',colors:['#f0f9ff','#0284c7','#0d9488']},{id:'espresso',name:'Espresso Brass',colors:['#1a1412','#d97706','#fbbf24']}
+      {id:'nordic',name:'Nordic Frost',colors:['#f0f9ff','#0284c7','#0d9488']},{id:'espresso',name:'Espresso Brass',colors:['#1a1412','#d97706','#fbbf24']},
+{id:'sakura',name:'Sakura Blush',colors:['#fff5f7','#e11d48','#fb7185']},
+{id:'mint',name:'Mint Breeze',colors:['#f0fdf4','#059669','#34d399']},
+{id:'lavender',name:'Lavender Mist',colors:['#f5f3ff','#7c3aed','#a78bfa']},
+{id:'ocean',name:'Ocean Teal',colors:['#f0fdfa','#0d9488','#2dd4bf']},
+{id:'terracotta',name:'Terracotta Clay',colors:['#fff7ed','#c2410c','#fb923c']},
+{id:'mocha',name:'Mocha Latte',colors:['#faf5ef','#7c4a2d','#b08968']},
+{id:'forest',name:'Forest Pine',colors:['#0b1912','#22c55e','#4ade80']},
+{id:'cyber',name:'Cyber Neon',colors:['#09091a','#06b6d4','#f472b6']},
+{id:'crimson',name:'Crimson Velvet',colors:['#18070b','#e11d48','#fda4af']},
+{id:'newspaper',name:'Newspaper Classic',colors:['#f4f4f0','#262626','#737373']}
     ];
     const PRESET_ICONS=['🍜','🌶️','🥟','🥤','🍊','🍢'], LEVELS=['Level 0','Level 1','Level 2','Level 3','Level 4','Level 5'];
     const DEFAULT_PRODUCTS=[
@@ -1199,97 +1209,6 @@
   })();
 </script>
 
-<script id="worho-themes-js-v25">
-  (function () {
-    const EXTRA_THEMES = [
-      { id: 'sakura', name: 'Sakura Blush', dots: ['#fff5f7', '#e11d48', '#fb7185'] },
-      { id: 'mint', name: 'Mint Breeze', dots: ['#f0fdf4', '#059669', '#34d399'] },
-      { id: 'lavender', name: 'Lavender Mist', dots: ['#f5f3ff', '#7c3aed', '#a78bfa'] },
-      { id: 'ocean', name: 'Ocean Teal', dots: ['#f0fdfa', '#0d9488', '#2dd4bf'] },
-      { id: 'terracotta', name: 'Terracotta Clay', dots: ['#fff7ed', '#c2410c', '#fb923c'] },
-      { id: 'mocha', name: 'Mocha Latte', dots: ['#faf5ef', '#7c4a2d', '#b08968'] },
-      { id: 'forest', name: 'Forest Pine', dots: ['#0b1912', '#22c55e', '#4ade80'] },
-      { id: 'cyber', name: 'Cyber Neon', dots: ['#09091a', '#06b6d4', '#f472b6'] },
-      { id: 'crimson', name: 'Crimson Velvet', dots: ['#18070b', '#e11d48', '#fda4af'] },
-      { id: 'newspaper', name: 'Newspaper Classic', dots: ['#f4f4f0', '#262626', '#737373'] }
-    ];
 
-    function setThemeSafe(id) {
-      document.documentElement.setAttribute('data-theme', id);
-      localStorage.setItem('worho_theme', id);
-      document.querySelectorAll('select').forEach((s) => {
-        if (s.querySelector(`option[value="${id}"]`)) s.value = id;
-      });
-      document.querySelectorAll('[data-theme-card], .theme-card').forEach((c) => {
-        const cid = c.getAttribute('data-theme-card') || c.getAttribute('data-theme') || '';
-        c.classList.toggle('active', cid === id);
-      });
-    }
-
-    function mountExtraThemes() {
-      // Ubah judul "Pilihan Tema (10 Tema)" -> "Pilihan Tema (20 Tema)"
-      document.querySelectorAll('h2, h3').forEach((h) => {
-        if (/Pilihan Tema/i.test(h.textContent)) {
-          h.textContent = 'Pilihan Tema (20 Tema)';
-        }
-      });
-
-      // Tambah opsi ke semua dropdown yang punya pilihan tema (mengandung "Royal Plum")
-      document.querySelectorAll('select').forEach((sel) => {
-        if (/Royal Plum/i.test(sel.innerHTML)) {
-          EXTRA_THEMES.forEach((t) => {
-            if (!sel.querySelector(`option[value="${t.id}"]`)) {
-              const opt = document.createElement('option');
-              opt.value = t.id;
-              opt.textContent = t.name;
-              sel.appendChild(opt);
-            }
-          });
-        }
-      });
-
-      // Cari kartu tema pertama berdasarkan teks "Espresso Brass" atau class .theme-card
-      let sampleCard = document.querySelector('.theme-card');
-      if (!sampleCard) {
-        sampleCard = Array.from(document.querySelectorAll('button, div')).find(
-          (el) => el.children.length >= 1 && el.textContent.trim() === 'Espresso Brass'
-        );
-      }
-      const grid = sampleCard ? sampleCard.parentElement : (document.getElementById('themeGrid') || document.querySelector('.theme-grid'));
-      if (!grid) return;
-
-      EXTRA_THEMES.forEach((t) => {
-        if (grid.querySelector(`[data-theme-card="${t.id}"]`)) return;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = (sampleCard && sampleCard.className) ? sampleCard.className.replace(/\bactive\b/g, '').trim() : 'theme-card';
-        btn.setAttribute('data-theme-card', t.id);
-        btn.onclick = () => setThemeSafe(t.id);
-        btn.innerHTML = `
-          <div style="display:flex;gap:5px;margin-bottom:6px;align-items:center;">
-            ${t.dots.map((d) => `<span style="width:16px;height:16px;border-radius:999px;background:${d};border:1px solid rgba(0,0,0,0.2);display:inline-block;"></span>`).join('')}
-          </div>
-          <div style="font-size:12px;font-weight:700;text-align:left;line-height:1.2;">${t.name}</div>
-        `;
-        grid.appendChild(btn);
-      });
-    }
-
-    function init() {
-      mountExtraThemes();
-      const saved = localStorage.getItem('worho_theme');
-      if (saved && EXTRA_THEMES.some((t) => t.id === saved)) {
-        setThemeSafe(saved);
-      }
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', init);
-    } else {
-      init();
-    }
-    setTimeout(init, 300);
-  })();
-</script>
 </body>
 </html>
