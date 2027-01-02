@@ -9,7 +9,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./WORHO.png" type="image/png" />
   <link rel="apple-touch-icon" href="./WORHO.png" />
-  <title>WORHO — Kasir v27</title>
+  <title>WORHO — Kasir v28</title>
   <style>
     :root, [data-theme="default"] {
       --bg:#faf7f2; --surface:#ffffff; --surface-soft:#f3eee6; --text:#1c1917; --muted:#78716c;
@@ -292,68 +292,88 @@
   html[data-theme="crimson"] { --bg:#18070b; --surface:#260c12; --surface-soft:#38121b; --border:#591c2b; --text:#fff1f2; --muted:#fda4af; --accent:#e11d48; --accent-dark:#9f1239; --accent-soft:rgba(225,29,72,0.22); --ok:#4ade80; --danger:#fb7185; }
   html[data-theme="newspaper"] { --bg:#f4f4f0; --surface:#ffffff; --surface-soft:#e9e9e3; --border:#d1d1c7; --text:#1c1c1c; --muted:#52524e; --accent:#262626; --accent-dark:#000000; --accent-soft:rgba(38,38,38,0.1); --ok:#166534; --danger:#991b1b; }
 </style>
-<style id="worho-style-v27">
-  /* === LAYOUT 2: Left-Cart / Kidal Mode === */
-  @media (min-width: 900px) {
+
+<style id="worho-style-v28">
+  /* === LAYOUT 2: Left-Cart / Kidal Mode (Aktif juga di Android!) === */
+  body[data-layout="left-cart"] .kasir-grid {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+  }
+  body[data-layout="left-cart"] .kasir-grid > :first-child { order: 2 !important; }
+  body[data-layout="left-cart"] .kasir-grid > :last-child { order: 1 !important; }
+  @media (min-width: 760px) {
     body[data-layout="left-cart"] .kasir-grid {
-      grid-template-columns: 360px 1fr !important;
+      grid-template-columns: 340px 1fr !important;
     }
-    body[data-layout="left-cart"] .kasir-grid > :first-child { order: 2; }
-    body[data-layout="left-cart"] .kasir-grid > :last-child { order: 1; }
   }
 
-  /* === LAYOUT 3: Sidebar Pro (Menu Navigasi Samping Kiri) === */
+  /* === LAYOUT 3: Sidebar Pro (Aktif juga di Android!) === */
+  body[data-layout="sidebar"] main {
+    padding-left: 88px !important;
+    padding-bottom: 24px !important;
+  }
+  body[data-layout="sidebar"] nav.bottom-nav,
+  body[data-layout="sidebar"] .bottom-nav {
+    position: fixed !important;
+    top: 72px !important;
+    left: 6px !important;
+    bottom: auto !important;
+    right: auto !important;
+    width: 74px !important;
+    flex-direction: column !important;
+    border-radius: 16px !important;
+    padding: 6px !important;
+    gap: 6px !important;
+    transform: none !important;
+    z-index: 40 !important;
+  }
+  body[data-layout="sidebar"] .bottom-nav button,
+  body[data-layout="sidebar"] nav.bottom-nav button {
+    width: 100% !important;
+    font-size: 10px !important;
+    padding: 10px 4px !important;
+    text-align: center !important;
+    line-height: 1.2 !important;
+  }
   @media (min-width: 820px) {
-    body[data-layout="sidebar"] main {
-      padding-left: 196px !important;
-      padding-bottom: 24px !important;
-    }
+    body[data-layout="sidebar"] main { padding-left: 196px !important; }
     body[data-layout="sidebar"] nav.bottom-nav,
-    body[data-layout="sidebar"] .bottom-nav {
-      position: fixed !important;
-      top: 74px !important;
-      left: 12px !important;
-      bottom: auto !important;
-      right: auto !important;
-      width: 170px !important;
-      flex-direction: column !important;
-      border-radius: 18px !important;
-      padding: 10px !important;
-      gap: 6px !important;
-      transform: none !important;
-      z-index: 40 !important;
-    }
+    body[data-layout="sidebar"] .bottom-nav { width: 170px !important; padding: 10px !important; }
     body[data-layout="sidebar"] .bottom-nav button,
-    body[data-layout="sidebar"] nav.bottom-nav button {
-      width: 100% !important;
-      justify-content: flex-start !important;
-      text-align: left !important;
-      padding: 11px 12px !important;
-    }
+    body[data-layout="sidebar"] nav.bottom-nav button { font-size: 13px !important; text-align: left !important; padding: 11px 12px !important; }
   }
 
   /* === LAYOUT 4: Top-Nav Clean (Navigasi di Bar Atas) === */
   body[data-layout="top-nav"] main {
-    padding-top: 66px !important;
+    padding-top: 64px !important;
     padding-bottom: 24px !important;
   }
   body[data-layout="top-nav"] nav.bottom-nav,
   body[data-layout="top-nav"] .bottom-nav {
     position: fixed !important;
-    top: 64px !important;
+    top: 62px !important;
     bottom: auto !important;
     left: 50% !important;
     transform: translateX(-50%) !important;
     max-width: 680px !important;
-    width: calc(100% - 24px) !important;
+    width: calc(100% - 16px) !important;
     border-radius: 999px !important;
     z-index: 40 !important;
   }
 
   /* === LAYOUT 5: Dual-Screen Wide (Fokus Menu) === */
-  @media (min-width: 900px) {
+  body[data-layout="wide-menu"] .menu-grid {
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 6px !important;
+  }
+  body[data-layout="wide-menu"] .menu-tile {
+    padding: 8px 6px !important;
+  }
+  body[data-layout="wide-menu"] .menu-name { font-size: 12px !important; }
+  body[data-layout="wide-menu"] .menu-price { font-size: 12px !important; }
+  @media (min-width: 760px) {
     body[data-layout="wide-menu"] .kasir-grid {
-      grid-template-columns: 1fr 310px !important;
+      grid-template-columns: 1fr 300px !important;
     }
   }
 
@@ -362,7 +382,7 @@
     grid-template-columns: 1fr !important;
   }
 
-  /* === UI SKIN 2: Flat Crisp (Minimalis Tegas) === */
+  /* === UI SKIN 2: Flat Crisp === */
   body[data-skin="flat"] .card,
   body[data-skin="flat"] .kpi,
   body[data-skin="flat"] .menu-tile,
@@ -381,7 +401,7 @@
     -webkit-backdrop-filter: blur(12px) saturate(130%) !important;
   }
 
-  /* === UI SKIN 4: Elevated Deep (Timbul) === */
+  /* === UI SKIN 4: Elevated Deep === */
   body[data-skin="elevated"] .card,
   body[data-skin="elevated"] .kpi,
   body[data-skin="elevated"] .menu-tile {
@@ -396,7 +416,7 @@
       <div class="brand">
         <div class="brand-mark" style="background:#111;overflow:hidden;padding:2px;"><img src="./WORHO.png" alt="WORHO" style="width:100%;height:100%;object-fit:contain;" onerror="this.parentElement.textContent='W';" /></div>
         <div>
-          <div class="brand-title">WORHO <span class="v-pill">v27</span></div>
+          <div class="brand-title">WORHO <span class="v-pill">v28</span></div>
           <div class="brand-sub"><span id="netDot" class="dot"></span><span id="offlineBadge">Offline Ready</span></div>
         </div>
       </div>
