@@ -1,4 +1,4 @@
-const CACHE_NAME = 'worho-pos-v21';
+const CACHE_NAME = 'worho-pos-v22';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg', './WORHO.png', './reset.html'];
 
 self.addEventListener('install', (event) => {

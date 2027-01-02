@@ -9,7 +9,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./WORHO.png" type="image/png" />
   <link rel="apple-touch-icon" href="./WORHO.png" />
-  <title>WORHO — Kasir v21</title>
+  <title>WORHO — Kasir v22</title>
   <style>
     :root, [data-theme="default"] {
       --bg:#faf7f2; --surface:#ffffff; --surface-soft:#f3eee6; --text:#1c1917; --muted:#78716c;
@@ -197,7 +197,7 @@
       <div class="brand">
         <div class="brand-mark" style="background:#111;overflow:hidden;padding:2px;"><img src="./WORHO.png" alt="WORHO" style="width:100%;height:100%;object-fit:contain;" onerror="this.parentElement.textContent='W';" /></div>
         <div>
-          <div class="brand-title">WORHO <span class="v-pill">v21</span></div>
+          <div class="brand-title">WORHO <span class="v-pill">v22</span></div>
           <div class="brand-sub"><span id="netDot" class="dot"></span><span id="offlineBadge">Offline Ready</span></div>
         </div>
       </div>
@@ -490,9 +490,26 @@
 
 
 
-<script id="worho-patch-v21">
+
+<script id="worho-patch-v22">
   (function () {
     const KEY_RECEIPT_LOGO = 'worho_receipt_logo_v1';
+    const KEY_EXPENSES = 'worho_expenses_v1';
+
+    function loadExpenses() {
+      try {
+        const raw = localStorage.getItem(KEY_EXPENSES);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+    function saveExpenses(list) {
+      localStorage.setItem(KEY_EXPENSES, JSON.stringify(list));
+    }
+    function parseRp(val) {
+      return Number(String(val || '').replace(/\D/g, '')) || 0;
+    }
 
     function getReceiptLogo() {
       return localStorage.getItem(KEY_RECEIPT_LOGO) || '';
@@ -515,8 +532,8 @@
     }
 
     const fileInp = document.getElementById('prLogoFile');
-    if (fileInp && !fileInp.dataset.boundV21) {
-      fileInp.dataset.boundV21 = '1';
+    if (fileInp && !fileInp.dataset.boundV22) {
+      fileInp.dataset.boundV22 = '1';
       fileInp.addEventListener('change', (ev) => {
         const f = ev.target.files && ev.target.files[0];
         if (!f) return;
@@ -546,8 +563,8 @@
     }
 
     const btnClr = document.getElementById('btnClearReceiptLogo');
-    if (btnClr && !btnClr.dataset.boundV21) {
-      btnClr.dataset.boundV21 = '1';
+    if (btnClr && !btnClr.dataset.boundV22) {
+      btnClr.dataset.boundV22 = '1';
       btnClr.addEventListener('click', () => {
         localStorage.removeItem(KEY_RECEIPT_LOGO);
         syncReceiptLogoUI();
@@ -556,7 +573,6 @@
       });
     }
 
-    // Konversi data URL gambar ke perintah raster bitmap ESC/POS (GS v 0)
     async function imageToEscPosRaster(dataUrl, paperMm) {
       if (!dataUrl) return null;
       return new Promise((resolve) => {
@@ -582,7 +598,6 @@
           const bytesPerRow = w / 8;
           const out = new Uint8Array(8 + bytesPerRow * h);
 
-          // ESC/POS: GS v 0 m xL xH yL yH
           out[0] = 0x1d; out[1] = 0x76; out[2] = 0x30; out[3] = 0x00;
           out[4] = bytesPerRow & 0xff; out[5] = (bytesPerRow >> 8) & 0xff;
           out[6] = h & 0xff; out[7] = (h >> 8) & 0xff;
@@ -742,8 +757,180 @@
       window.print();
     };
 
+    // ============================================================
+    // FITUR BARU v22: INPUT PENGELUARAN & RINGKASAN ARUS KAS
+    // ============================================================
+    function ensureExpenseUI() {
+      const lap = document.getElementById('tab-laporan');
+      if (!lap) return;
+
+      if (!document.getElementById('cashflowCard')) {
+        const cfCard = document.createElement('div');
+        cfCard.id = 'cashflowCard';
+        cfCard.className = 'kpi-grid';
+        cfCard.style.marginTop = '-4px';
+        cfCard.innerHTML = `
+          <div class="kpi"><small>Uang Masuk (Penjualan)</small><strong id="cfIn" style="color:var(--ok);">Rp 0</strong></div>
+          <div class="kpi"><small>Uang Keluar (Pengeluaran)</small><strong id="cfOut" style="color:var(--danger);">Rp 0</strong></div>
+          <div class="kpi"><small>Saldo Bersih (Laba Nyata)</small><strong id="cfNet" style="color:var(--accent);">Rp 0</strong></div>
+        `;
+        const kpiGrid = lap.querySelector('.kpi-grid');
+        if (kpiGrid && kpiGrid.parentNode) {
+          kpiGrid.parentNode.insertBefore(cfCard, kpiGrid.nextSibling);
+        }
+      }
+
+      if (!document.getElementById('expenseCard')) {
+        const expCard = document.createElement('div');
+        expCard.id = 'expenseCard';
+        expCard.className = 'card';
+        expCard.innerHTML = `
+          <div class="card-head">
+            <div>
+              <div class="eyebrow">Uang Keluar</div>
+              <h2>Input Pengeluaran</h2>
+            </div>
+            <button type="button" class="sm danger" onclick="clearAllExpenses()">Hapus Semua</button>
+          </div>
+          <div class="row">
+            <div>
+              <label>Keterangan Pengeluaran</label>
+              <input type="text" id="expNote" placeholder="Contoh: Beli Gas, Es Batu, Plastik..." />
+            </div>
+            <div>
+              <label>Nominal (Rp)</label>
+              <input type="text" inputmode="numeric" id="expAmount" placeholder="Contoh: 25.000" oninput="formatExpAmount(this)" />
+            </div>
+          </div>
+          <div class="row" style="margin-top:10px;">
+            <div>
+              <label>Tanggal</label>
+              <input type="date" id="expDate" value="${todayStr()}" />
+            </div>
+            <div>
+              <label>Pemilik / Pos (Opsional)</label>
+              <input type="text" id="expOwner" placeholder="Umum / nama pemilik" list="expOwnerList" />
+              <datalist id="expOwnerList"></datalist>
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <button type="button" class="primary" onclick="addExpense()">+ Simpan Pengeluaran</button>
+          </div>
+          <div id="expenseList" style="margin-top:14px;"></div>
+        `;
+        const histCard = document.getElementById('orderHistory')?.closest('.card');
+        if (histCard && histCard.parentNode) {
+          histCard.parentNode.insertBefore(expCard, histCard);
+        } else {
+          lap.appendChild(expCard);
+        }
+      }
+    }
+
+    window.formatExpAmount = function (el) {
+      const raw = String(el.value || '').replace(/\D/g, '');
+      el.value = raw ? Number(raw).toLocaleString('id-ID') : '';
+    };
+
+    window.addExpense = function () {
+      const note = (document.getElementById('expNote')?.value || '').trim();
+      const amount = parseRp(document.getElementById('expAmount')?.value || '');
+      const date = document.getElementById('expDate')?.value || todayStr();
+      const owner = (document.getElementById('expOwner')?.value || '').trim() || 'Umum';
+      if (!note || amount <= 0) {
+        if (typeof toast === 'function') toast('Isi keterangan & nominal pengeluaran');
+        return;
+      }
+      const list = loadExpenses();
+      const now = new Date();
+      list.unshift({
+        id: 'exp_' + Date.now(),
+        date,
+        time: now.toTimeString().slice(0, 5),
+        note,
+        amount,
+        owner
+      });
+      saveExpenses(list);
+      document.getElementById('expNote').value = '';
+      document.getElementById('expAmount').value = '';
+      document.getElementById('expOwner').value = '';
+      if (typeof toast === 'function') toast('Pengeluaran tersimpan');
+      window.renderReport();
+    };
+
+    window.deleteExpense = function (id) {
+      if (!confirm('Hapus data pengeluaran ini?')) return;
+      saveExpenses(loadExpenses().filter((e) => e.id !== id));
+      window.renderReport();
+    };
+
+    window.clearAllExpenses = function () {
+      if (!confirm('Hapus semua data pengeluaran?')) return;
+      saveExpenses([]);
+      window.renderReport();
+    };
+
+    const _origRenderReport = window.renderReport;
+    window.renderReport = function () {
+      ensureExpenseUI();
+      if (typeof _origRenderReport === 'function') _origRenderReport();
+
+      const fDate = document.getElementById('repDate')?.value || '';
+      const fOwner = document.getElementById('repOwner')?.value || 'ALL';
+      const expenses = loadExpenses();
+
+      const dl = document.getElementById('expOwnerList');
+      if (dl) {
+        const owners = new Set(['Umum']);
+        (state.products || []).forEach((p) => p.owner && owners.add(p.owner));
+        dl.innerHTML = Array.from(owners).map((o) => `<option value="${esc(o)}"></option>`).join('');
+      }
+
+      const filteredExp = expenses.filter((e) => {
+        const okDate = !fDate || e.date === fDate;
+        const okOwner = fOwner === 'ALL' || String(e.owner).toLowerCase() === String(fOwner).toLowerCase();
+        return okDate && okOwner;
+      });
+
+      const totalOut = filteredExp.reduce((s, e) => s + Number(e.amount || 0), 0);
+      const revText = document.getElementById('kpiRevenue')?.textContent || '0';
+      const totalIn = parseRp(revText);
+      const net = totalIn - totalOut;
+
+      const cfIn = document.getElementById('cfIn');
+      const cfOut = document.getElementById('cfOut');
+      const cfNet = document.getElementById('cfNet');
+      if (cfIn) cfIn.textContent = rp(totalIn);
+      if (cfOut) cfOut.textContent = rp(totalOut);
+      if (cfNet) {
+        cfNet.textContent = (net < 0 ? '- ' : '') + rp(Math.abs(net));
+        cfNet.style.color = net >= 0 ? 'var(--ok)' : 'var(--danger)';
+      }
+
+      const listEl = document.getElementById('expenseList');
+      if (listEl) {
+        listEl.innerHTML = filteredExp.length
+          ? filteredExp.map((e) => `
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);">
+                <div>
+                  <strong>${esc(e.note)}</strong>
+                  <div style="font-size:11px;color:var(--muted);">${fmtDateDMY(e.date)} ${e.time || ''} · Pos: ${esc(e.owner || 'Umum')}</div>
+                </div>
+                <div style="text-align:right;white-space:nowrap;">
+                  <strong style="color:var(--danger);">- ${rp(e.amount)}</strong>
+                  <div><button type="button" class="sm danger" style="margin-top:4px;" onclick="deleteExpense('${e.id}')">Hapus</button></div>
+                </div>
+              </div>
+            `).join('')
+          : '<div style="color:var(--muted);font-size:13px;">Belum ada pengeluaran pada filter ini.</div>';
+      }
+    };
+
+    ensureExpenseUI();
     syncReceiptLogoUI();
     window.updateReceiptPreview();
+    if (typeof window.renderReport === 'function') window.renderReport();
   })();
 </script>
 </body>
